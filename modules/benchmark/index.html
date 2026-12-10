@@ -2,199 +2,2182 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GXDiag - Pro Benchmark</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GXDiag - Cross-Platform Hardware, Endurance &amp; Snapshot Lab</title>
     <link rel="stylesheet" href="../../css/style.css">
     <style>
-        body { background: #050505; display: flex; flex-direction: column; height: 100vh; overflow: hidden; font-family: sans-serif; }
-        .mod-header { padding: 15px 20px; background: #111; border-bottom: 1px solid #333; display: flex; align-items: center; justify-content: space-between;}
-        .back-btn { text-decoration: none; color: #fff; font-weight: bold; }
-        
-        .bench-container { 
-            flex-grow: 1; display: flex; flex-direction: column; align-items: center; 
-            justify-content: center; gap: 20px; 
-            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%); 
-            overflow-y: auto; padding: 20px;
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            background: #070707;
+            background-image: radial-gradient(circle at 50% 0%, #14222e 0%, #050505 80%);
+            color: #eee;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* HEADER */
+        .mod-header {
+            padding: 12px 18px;
+            padding-top: max(12px, env(safe-area-inset-top));
+            background: #111;
+            border-bottom: 1px solid #2c2c2c;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 10px;
+        }
+        .back-btn {
+            text-decoration: none;
+            color: #bbb;
+            font-weight: 800;
+            font-size: 0.8rem;
+            border: 1px solid #383838;
+            padding: 7px 12px;
+            border-radius: 8px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .back-btn:hover { color: #fff; border-color: #00e5ff; }
+        .hdr-title {
+            font-weight: 800;
+            font-size: 0.88rem;
+            letter-spacing: 1.4px;
+            color: #00e5ff;
+            text-transform: uppercase;
+            text-align: center;
+        }
+        .platform-tag {
+            background: #1a1a1a;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-family: monospace;
+            color: #00ff88;
+            border: 1px solid #2f3d36;
+            white-space: nowrap;
+        }
+        @media (max-width: 480px) {
+            .hdr-title { font-size: 0.74rem; letter-spacing: 0.7px; }
+            .platform-tag { font-size: 0.64rem; padding: 4px 8px; }
+        }
+
+        /* MAIN CONTAINER */
+        .bench-shell {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 14px 30px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex-grow: 1;
+        }
+
+        /* HARDWARE & POWER TELEMETRY STRIP */
+        .hw-strip {
+            background: #131313;
+            border: 1px solid #292929;
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+            font-family: monospace;
+        }
+        @media (max-width: 960px) {
+            .hw-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 560px) {
+            .hw-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .hw-item {
+            background: #0d0d0d;
+            border: 1px solid #222;
+            border-radius: 8px;
+            padding: 7px 10px;
+            min-width: 0;
+        }
+        .hw-k { font-size: 0.62rem; color: #777; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hw-v {
+            font-size: 0.77rem;
+            font-weight: 800;
+            color: #ddd;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .pwr-warn { color: #ffab40 !important; }
+        .pwr-ok { color: #00ff88 !important; }
+
+        /* HERO BENCHMARK PANEL */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; }
+        }
+
+        .card-box {
+            background: linear-gradient(145deg, #171717, #111111);
+            border: 1px solid #2b2b2b;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
         }
 
         /* SCORE RING */
-        .score-ring { width: 200px; height: 200px; border-radius: 50%; background: conic-gradient(#333 0% 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 50px rgba(0,0,0,0.8); transition: 0.5s; flex-shrink: 0; }
-        .score-inner { width: 180px; height: 180px; background: #0a0a0a; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .score-val { font-size: 3rem; font-weight: 800; color: #fff; }
-        
-        .progress-area { width: 80%; max-width: 400px; height: 6px; background: #333; border-radius: 3px; overflow: hidden; }
-        .progress-fill { width: 0%; height: 100%; background: #00e5ff; transition: width 0.1s linear; }
-        .start-btn { padding: 12px 40px; background: #00e5ff; color: #000; font-size: 1rem; font-weight: 900; border-radius: 30px; cursor: pointer; border: none; transition: 0.3s; }
-        .start-btn:hover { box-shadow: 0 0 20px rgba(0, 229, 255, 0.4); }
-        .start-btn:disabled { background: #333; color: #555; cursor: not-allowed; box-shadow: none; }
-
-        .verdict { font-size: 1.2rem; font-weight: bold; color: #fff; text-transform: uppercase; letter-spacing: 2px; height: 25px; margin-top: -10px; }
-        .verdict.show { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-        /* LEGEND TABLE */
-        .legend-box {
-            background: #151515; border: 1px solid #333; border-radius: 12px;
-            padding: 15px; width: 90%; max-width: 500px; margin-top: 10px;
+        .score-ring {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: conic-gradient(#2a2a2a 0% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+            transition: background 0.35s, box-shadow 0.35s;
+            flex-shrink: 0;
         }
-        .legend-title { font-size: 0.8rem; color: #888; text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; text-align: center; }
-        .tier-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 6px 0; border-bottom: 1px solid #222; }
-        .tier-row:last-child { border-bottom: none; }
-        .t-score { font-family: monospace; color: #aaa; }
-        .t-desc { font-weight: bold; }
-        
-        .c-low { color: #ff4081; } .c-mid { color: #ffb300; }
-        .c-high { color: #00ff88; } .c-god { color: #00e5ff; }
-        .tier-row.active { background: rgba(255,255,255,0.1); padding-left: 10px; padding-right: 10px; border-radius: 4px; }
-        
-        .platform-tag {
-            background: #222; padding: 5px 15px; border-radius: 20px; font-size: 0.75rem; 
-            color: #888; border: 1px solid #333; margin-bottom: 10px;
+        .score-inner {
+            width: 158px;
+            height: 158px;
+            background: #0a0a0a;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            text-align: center;
+        }
+        .score-val {
+            font-size: 2.35rem;
+            font-weight: 900;
+            color: #fff;
+            font-family: monospace;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .verdict {
+            font-size: 0.94rem;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            min-height: 20px;
+            margin-top: 11px;
+            font-family: monospace;
+            text-align: center;
+        }
+        .verdict.show { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .pb-line {
+            font-family: monospace;
+            font-size: 0.71rem;
+            color: #ffab40;
+            margin-top: 5px;
+            text-align: center;
+        }
+        .stability-pill {
+            margin-top: 8px;
+            font-family: monospace;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 99px;
+            background: #141414;
+            border: 1px solid #2e2e2e;
+            color: #888;
+        }
+
+        /* 5-STAGE CARDS & LIVE VIEWPORT */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            justify-content: space-between;
+            align-items: stretch;
+        }
+
+        .sub-scores-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+        }
+        @media (max-width: 780px) {
+            .sub-scores-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 480px) {
+            .sub-scores-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .sub-card {
+            background: #121212;
+            border: 1px solid #292929;
+            border-radius: 10px;
+            padding: 9px 10px;
+            min-width: 0;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .sub-card.running {
+            border-color: #00e5ff;
+            background: rgba(0, 229, 255, 0.06);
+        }
+        .sub-card.done {
+            border-color: rgba(0, 255, 136, 0.4);
+        }
+        .sub-lbl {
+            font-family: monospace;
+            font-size: 0.61rem;
+            color: #888;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sub-val {
+            font-family: monospace;
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: #fff;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .sub-meta {
+            font-family: monospace;
+            font-size: 0.62rem;
+            color: #00e5ff;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* TELEMETRY CANVAS + PACING STRIP */
+        .stage-viewport {
+            position: relative;
+            width: 100%;
+            height: 126px;
+            background: #080a0d;
+            border: 1px solid #262e36;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #bench-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .vp-hud {
+            position: absolute;
+            top: 7px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-family: monospace;
+            font-size: 0.67rem;
+            color: #90caf9;
+            pointer-events: none;
+        }
+        .vp-hud-bot {
+            position: absolute;
+            bottom: 7px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-family: monospace;
+            font-size: 0.65rem;
+            color: #888;
+            pointer-events: none;
+        }
+        .vp-hud span, .vp-hud-bot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* PROGRESS & CONTROLS */
+        .ctrl-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .progress-area {
+            width: 100%;
+            height: 8px;
+            background: #222;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00e5ff, #00ff88);
+            transition: width 0.08s linear;
+        }
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: stretch;
+        }
+        .start-btn {
+            flex: 2;
+            min-width: 185px;
+            min-height: 42px;
+            padding: 9px 16px;
+            background: #00e5ff;
+            color: #000;
+            font-size: 0.84rem;
+            font-weight: 900;
+            border-radius: 10px;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .start-btn:hover:not(:disabled) { box-shadow: 0 0 22px rgba(0, 229, 255, 0.45); }
+        .start-btn:disabled { background: #262626; color: #555; cursor: not-allowed; }
+
+        .stress-group {
+            display: flex;
+            background: #141414;
+            border: 1px solid #383838;
+            border-radius: 10px;
+            overflow: hidden;
+            min-height: 42px;
+        }
+        .stress-btn {
+            padding: 9px 13px;
+            background: transparent;
+            color: #ffab40;
+            border: none;
+            font-size: 0.78rem;
+            font-weight: 800;
+            font-family: monospace;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .stress-btn:hover:not(:disabled) { background: rgba(255, 171, 64, 0.14); }
+        .stress-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .stress-dur {
+            background: #0d0d0d;
+            color: #ffab40;
+            border: none;
+            border-left: 1px solid #2d2d2d;
+            padding: 0 8px;
+            font-family: monospace;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .sec-btn {
+            min-height: 42px;
+            padding: 9px 13px;
+            background: #1b1b1b;
+            color: #00e5ff;
+            border: 1px solid #383838;
+            font-size: 0.76rem;
+            font-weight: 800;
+            font-family: monospace;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .sec-btn:hover:not(:disabled) { border-color: #00e5ff; background: #222; }
+        .sec-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .sec-btn.abort {
+            border-color: #ff1744;
+            color: #ff5252;
+            background: rgba(255, 23, 68, 0.14);
+        }
+
+        /* SNAPSHOT COMPARISON DRAWER */
+        .section-box {
+            background: #131313;
+            border: 1px solid #292929;
+            border-radius: 12px;
+            padding: 13px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .sec-head {
+            font-size: 0.73rem;
+            color: #aaa;
+            text-transform: uppercase;
+            border-bottom: 1px solid #252525;
+            padding-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: monospace;
+            font-weight: 800;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .snap-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .snap-input {
+            flex: 1;
+            min-width: 170px;
+            background: #0d0d0d;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.76rem;
+            outline: none;
+        }
+        .snap-input:focus { border-color: #00e5ff; }
+        .snap-select {
+            background: #0d0d0d;
+            border: 1px solid #333;
+            color: #ddd;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.74rem;
+            max-width: 240px;
+            outline: none;
+        }
+        .diff-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 8px;
+        }
+        @media (max-width: 860px) {
+            .diff-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 480px) {
+            .diff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .diff-card {
+            background: #0d0d0d;
+            border: 1px solid #232323;
+            border-radius: 8px;
+            padding: 7px 9px;
+            font-family: monospace;
+        }
+        .diff-k { font-size: 0.62rem; color: #777; }
+        .diff-v { font-size: 0.84rem; font-weight: 800; color: #ddd; margin-top: 2px; }
+        .diff-delta { font-size: 0.68rem; font-weight: 800; margin-top: 1px; }
+        .d-up { color: #00ff88; }
+        .d-down { color: #ff4081; }
+        .d-eq { color: #888; }
+
+        /* SOFTWARE & CODEC CAPABILITIES + WORKLOAD READINESS */
+        .cap-grid-2 {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+        @media (max-width: 900px) {
+            .cap-grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .cap-pills {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 7px;
+        }
+        @media (max-width: 520px) {
+            .cap-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .cap-item {
+            background: #0d0d0d;
+            border: 1px solid #232323;
+            border-radius: 8px;
+            padding: 7px 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-family: monospace;
+            min-width: 0;
+        }
+        .cap-name { font-size: 0.64rem; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cap-stat { font-size: 0.73rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .st-ok { color: #00ff88; }
+        .st-warn { color: #ffab40; }
+        .st-no { color: #ff5252; }
+
+        .workload-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .wl-row {
+            background: #0d0d0d;
+            border: 1px solid #232323;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-family: monospace;
+        }
+        .wl-name { font-size: 0.73rem; color: #ddd; font-weight: 700; }
+        .wl-sub { font-size: 0.62rem; color: #777; margin-top: 1px; }
+        .wl-badge {
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .wl-badge.ready { background: rgba(0, 255, 136, 0.14); color: #00ff88; border: 1px solid rgba(0, 255, 136, 0.35); }
+        .wl-badge.mid { background: rgba(255, 171, 64, 0.14); color: #ffab40; border: 1px solid rgba(255, 171, 64, 0.35); }
+        .wl-badge.low { background: rgba(255, 64, 129, 0.14); color: #ff4081; border: 1px solid rgba(255, 64, 129, 0.35); }
+
+        /* TIER INDEX */
+        .tier-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+        }
+        @media (max-width: 720px) {
+            .tier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .tier-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-size: 0.8rem;
+            padding: 8px 10px;
+            background: #0e0e0e;
+            border: 1px solid #222;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .t-score { font-family: monospace; color: #999; font-size: 0.73rem; }
+        .t-desc { font-weight: 800; }
+
+        .c-low { color: #ff4081; }
+        .c-mid { color: #ffb300; }
+        .c-high { color: #00ff88; }
+        .c-god { color: #00e5ff; }
+        .tier-row.active {
+            background: rgba(0, 229, 255, 0.1);
+            border-color: #00e5ff;
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.18);
         }
     </style>
 </head>
 <body>
-
     <div class="mod-header">
         <a href="../../index.html" class="back-btn">← DASHBOARD</a>
-        <div style="font-size:0.8rem; color:#666;">JS SINGLE CORE</div>
+        <div class="hdr-title">GXDIAG HARDWARE &amp; ENDURANCE LAB</div>
+        <div class="platform-tag" id="platform-badge">DETECTING...</div>
     </div>
 
-    <div class="bench-container">
-        
-        <div class="platform-tag" id="platform-badge">Detecting Device...</div>
-
-        <div class="score-ring" id="ring">
-            <div class="score-inner">
-                <div class="score-val" id="score">0</div>
-                <div style="font-size:0.7rem; color:#888;">GX SCORE</div>
+    <div class="bench-shell">
+        <!-- HARDWARE & POWER TELEMETRY STRIP -->
+        <div class="hw-strip">
+            <div class="hw-item">
+                <div class="hw-k">CPU Logical Threads</div>
+                <div class="hw-v" id="hw-cores">-- Cores</div>
+            </div>
+            <div class="hw-item">
+                <div class="hw-k">RAM Hint &amp; I/O Block</div>
+                <div class="hw-v" id="hw-ram">-- GB</div>
+            </div>
+            <div class="hw-item">
+                <div class="hw-k">GPU / Raster Engine</div>
+                <div class="hw-v" id="hw-gpu">Probing WebGL...</div>
+            </div>
+            <div class="hw-item">
+                <div class="hw-k">Multi-Core Scaling</div>
+                <div class="hw-v" id="hw-scaling" style="color:#00e5ff;">-- x</div>
+            </div>
+            <div class="hw-item">
+                <div class="hw-k">Power &amp; Battery State</div>
+                <div class="hw-v" id="hw-power">Probing Power...</div>
             </div>
         </div>
 
-        <div class="verdict" id="verdict-text"></div>
-        <div style="color:#00e5ff; font-size:0.9rem;" id="status">Ready</div>
-        
-        <div class="progress-area"><div class="progress-fill" id="prog-bar"></div></div>
-        
-        <button class="start-btn" id="btn-run" onclick="startBenchmark()">START TEST</button>
+        <!-- HERO BENCHMARK PANEL -->
+        <div class="hero-grid">
+            <!-- LEFT: COMPOSITE SCORE RING -->
+            <div class="card-box">
+                <div class="score-ring" id="ring">
+                    <div class="score-inner">
+                        <div class="score-val" id="score">0</div>
+                        <div style="font-size:0.66rem; color:#888; font-family:monospace; margin-top:4px;" id="ring-sub-lbl">GX COMPOSITE</div>
+                    </div>
+                </div>
+                <div class="verdict" id="verdict-text"></div>
+                <div class="pb-line" id="pb-display">🏆 PERSONAL BEST: --</div>
+                <div class="stability-pill" id="stability-pill">THERMAL STABILITY: --</div>
+            </div>
 
-        <div class="legend-box">
-            <div class="legend-title" id="legend-header">📊 PERFORMANCE INDEX</div>
-            <div class="tier-row" id="row-low">
-                <span class="t-desc c-low">🥔 Entry Level</span>
-                <span class="t-score" id="lbl-low">...</span>
+            <!-- RIGHT: 5-STAGE BREAKDOWN & LIVE VIEWPORT -->
+            <div class="card-box right-col">
+                <div class="sub-scores-grid">
+                    <div class="sub-card" id="card-sc">
+                        <div class="sub-lbl">1. CPU 1-Core</div>
+                        <div class="sub-val" id="val-sc">--</div>
+                        <div class="sub-meta" id="meta-sc">IPC &amp; Float64</div>
+                    </div>
+                    <div class="sub-card" id="card-mc">
+                        <div class="sub-lbl">2. CPU Multi</div>
+                        <div class="sub-val" id="val-mc">--</div>
+                        <div class="sub-meta" id="meta-mc">Parallel Workers</div>
+                    </div>
+                    <div class="sub-card" id="card-mem">
+                        <div class="sub-lbl">3. RAM &amp; Hash</div>
+                        <div class="sub-val" id="val-mem">--</div>
+                        <div class="sub-meta" id="meta-mem">RAM + SHA-256</div>
+                    </div>
+                    <div class="sub-card" id="card-sto">
+                        <div class="sub-lbl">4. Storage I/O</div>
+                        <div class="sub-val" id="val-sto">--</div>
+                        <div class="sub-meta" id="meta-sto">OPFS / IDB R/W</div>
+                    </div>
+                    <div class="sub-card" id="card-gpu">
+                        <div class="sub-lbl">5. GPU &amp; Pacing</div>
+                        <div class="sub-val" id="val-gpu">--</div>
+                        <div class="sub-meta" id="meta-gpu">GLSL + 1% Low</div>
+                    </div>
+                </div>
+
+                <div class="stage-viewport">
+                    <canvas id="bench-canvas"></canvas>
+                    <div class="vp-hud">
+                        <span id="status">STATUS: READY TO BENCHMARK</span>
+                        <span id="live-metric">IDLE</span>
+                    </div>
+                    <div class="vp-hud-bot">
+                        <span id="pacing-metric">FRAME PACING: -- FPS • 1% LOW: -- • SPIKE: -- ms</span>
+                        <span id="jitter-metric">EVENT LOOP JITTER: -- ms</span>
+                    </div>
+                </div>
+
+                <div class="ctrl-bar">
+                    <div class="progress-area">
+                        <div class="progress-fill" id="prog-bar"></div>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="start-btn" id="btn-run-full" onclick="runBenchmarkSuite('full')">
+                            🚀 FULL 5-STAGE SUITE
+                        </button>
+                        <div class="stress-group" title="Uji ketahanan thermal throttling berkelanjutan">
+                            <button type="button" class="stress-btn" id="btn-run-stress" onclick="runBenchmarkSuite('stress')">
+                                🔥 ENDURANCE STRESS
+                            </button>
+                            <select class="stress-dur" id="stress-duration">
+                                <option value="30">30s</option>
+                                <option value="60">60s</option>
+                                <option value="180">180s</option>
+                            </select>
+                        </div>
+                        <button type="button" class="sec-btn" id="btn-run-quick" onclick="runBenchmarkSuite('quick')">
+                            ⚡ 1-CORE (4s)
+                        </button>
+                        <button type="button" class="sec-btn abort" id="btn-abort" onclick="abortBenchmark()" style="display:none;">
+                            ⏹ STOP
+                        </button>
+                        <button type="button" class="sec-btn" id="btn-copy-rep" onclick="copyBenchmarkReport()" title="Salin ringkasan lengkap ke clipboard">
+                            📋 COPY LOG
+                        </button>
+                    </div>
+                </div>
             </div>
-            <div class="tier-row" id="row-mid">
-                <span class="t-desc c-mid">📱 Mid Range</span>
-                <span class="t-score" id="lbl-mid">...</span>
+        </div>
+
+        <!-- RUN-TO-RUN SNAPSHOT & BEFORE/AFTER DIFF -->
+        <div class="section-box">
+            <div class="sec-head">
+                <span>⚖️ UNIT SNAPSHOTS &amp; BEFORE / AFTER DIFF</span>
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                    <span style="color:#888; font-size:0.68rem;">BASELINE:</span>
+                    <select class="snap-select" id="snap-baseline" onchange="renderSnapshotDiff()">
+                        <option value="">-- Pilih Snapshot Pembanding --</option>
+                    </select>
+                    <button type="button" class="sec-btn" style="min-height:28px; padding:4px 9px; font-size:0.68rem;" onclick="deleteSelectedSnapshot()">🗑 HAPUS</button>
+                </div>
             </div>
-            <div class="tier-row" id="row-high">
-                <span class="t-desc c-high">🚀 High Performance</span>
-                <span class="t-score" id="lbl-high">...</span>
+            <div class="snap-controls">
+                <input type="text" class="snap-input" id="snap-label-input" placeholder="Label sesi (mis: HP AC Mode / Laptop Before Repaste)...">
+                <button type="button" class="sec-btn" id="btn-save-snap" style="min-height:34px; padding:6px 14px;" onclick="saveCurrentSnapshot()" disabled>
+                    💾 SIMPAN HASIL INI
+                </button>
             </div>
-            <div class="tier-row" id="row-god">
-                <span class="t-desc c-god">👽 Godlike / Pro</span>
-                <span class="t-score" id="lbl-god">...</span>
+            <div class="diff-grid" id="diff-matrix">
+                <div class="diff-card"><div class="diff-k">COMPOSITE</div><div class="diff-v">--</div><div class="diff-delta d-eq">Jalankan tes dulu</div></div>
+                <div class="diff-card"><div class="diff-k">CPU 1-CORE</div><div class="diff-v">--</div><div class="diff-delta d-eq">--</div></div>
+                <div class="diff-card"><div class="diff-k">CPU MULTI-CORE</div><div class="diff-v">--</div><div class="diff-delta d-eq">--</div></div>
+                <div class="diff-card"><div class="diff-k">RAM &amp; CRYPTO</div><div class="diff-v">--</div><div class="diff-delta d-eq">--</div></div>
+                <div class="diff-card"><div class="diff-k">STORAGE I/O</div><div class="diff-v">--</div><div class="diff-delta d-eq">--</div></div>
+                <div class="diff-card"><div class="diff-k">GPU SHADER</div><div class="diff-v">--</div><div class="diff-delta d-eq">--</div></div>
+            </div>
+        </div>
+
+        <!-- SOFTWARE & CODEC CAPABILITIES + WORKLOAD READINESS -->
+        <div class="cap-grid-2">
+            <div class="section-box">
+                <div class="sec-head">
+                    <span>🧩 SOFTWARE, RUNTIME &amp; HARDWARE CODEC STACK</span>
+                    <span id="sw-cap-score" style="color:#00ff88;">PROBING...</span>
+                </div>
+                <div class="cap-pills" id="cap-matrix"></div>
+            </div>
+
+            <div class="section-box">
+                <div class="sec-head">
+                    <span>🎯 KESANGGUPAN SOFTWARE &amp; BEBAN KERJA</span>
+                    <span style="color:#00e5ff;" id="wl-mode-tag">AUTO-PROFILED</span>
+                </div>
+                <div class="workload-list" id="workload-matrix"></div>
+            </div>
+        </div>
+
+        <!-- TIER INDEX -->
+        <div class="section-box">
+            <div class="sec-head">
+                <span>📊 GX COMPOSITE PERFORMANCE INDEX</span>
+                <span id="tier-mode-lbl" style="color:#00e5ff;">CALIBRATED</span>
+            </div>
+            <div class="tier-grid">
+                <div class="tier-row" id="row-low">
+                    <span class="t-desc c-low">🥔 Entry / Light</span>
+                    <span class="t-score" id="lbl-low">...</span>
+                </div>
+                <div class="tier-row" id="row-mid">
+                    <span class="t-desc c-mid">⚙️ Mainstream / Mid</span>
+                    <span class="t-score" id="lbl-mid">...</span>
+                </div>
+                <div class="tier-row" id="row-high">
+                    <span class="t-desc c-high">🚀 High Performance</span>
+                    <span class="t-score" id="lbl-high">...</span>
+                </div>
+                <div class="tier-row" id="row-god">
+                    <span class="t-desc c-god">👽 Flagship / Pro Rig</span>
+                    <span class="t-score" id="lbl-god">...</span>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        const btn = document.getElementById('btn-run');
-        const status = document.getElementById('status');
-        const prog = document.getElementById('prog-bar');
-        const scoreDisplay = document.getElementById('score');
-        const ring = document.getElementById('ring');
-        const verdictText = document.getElementById('verdict-text');
-        
-        // --- 1. SMART DEVICE DETECTION ---
-        let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        
-        // Konfigurasi Skor (Mobile vs Desktop)
-        // Desktop JS Engine (V8 di PC) jauh lebih cepat, jadi standarnya kita naikkan 4x lipat
+        // =========================================================
+        // 1. CROSS-DEVICE DETECTION (PHONE / TABLET / DESKTOP)
+        // =========================================================
+        const ua = navigator.userAgent || '';
+        const isIPadOS = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
+        const isTablet = isIPadOS || /iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+        const isPhone = !isTablet && /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+        const deviceClass = isPhone ? 'phone' : (isTablet ? 'tablet' : 'desktop');
+
+        const logicalCores = Math.max(1, navigator.hardwareConcurrency || 4);
+        const rawDeviceMem = navigator.deviceMemory || null;
+
+        // Safe working block size (prevents OOM on low-RAM phones)
+        const memBufferMB = (deviceClass === 'phone' || (rawDeviceMem && rawDeviceMem <= 2))
+            ? 8
+            : (deviceClass === 'tablet' || (rawDeviceMem && rawDeviceMem <= 4) ? 16 : 32);
+
         const tiers = {
-            mobile: { low: 1500, mid: 3000, high: 5000 },
-            desktop: { low: 6000, mid: 12000, high: 20000 }
+            phone:   { low: 2200, mid: 5000,  high: 9000  },
+            tablet:  { low: 3500, mid: 8500,  high: 15000 },
+            desktop: { low: 7000, mid: 15500, high: 27000 }
         };
-        
-        const activeTier = isMobile ? tiers.mobile : tiers.desktop;
+        const activeTier = tiers[deviceClass];
 
-        // Init UI berdasarkan Device
-        function initUI() {
-            document.getElementById('platform-badge').innerText = isMobile ? "📱 MOBILE MODE" : "💻 DESKTOP MODE";
-            
-            document.getElementById('lbl-low').innerText = `< ${activeTier.low}`;
-            document.getElementById('lbl-mid').innerText = `${activeTier.low} - ${activeTier.mid}`;
-            document.getElementById('lbl-high').innerText = `${activeTier.mid} - ${activeTier.high}`;
-            document.getElementById('lbl-god').innerText = `> ${activeTier.high}`;
+        const hwProfile = {
+            deviceClass,
+            cores: logicalCores,
+            ramHint: rawDeviceMem ? `~${rawDeviceMem} GB` : 'Restricted',
+            gpuName: 'Detecting...',
+            isSoftwareGpu: false,
+            webgl2: false,
+            webgpu: 'gpu' in navigator,
+            wasmSimd: false,
+            codecs: { avc: false, hevc: false, vp9: false, av1: false },
+            storageQuotaGB: null,
+            swScorePct: 0,
+            batteryLevel: null,
+            batteryCharging: null
+        };
+
+        let batteryManager = null;
+        let lastBenchmarkResult = null;
+        let isAborted = false;
+        let activeWorkers = [];
+        let wakeLockSentinel = null;
+
+        function detectGpuAdapter() {
+            try {
+                const c = document.createElement('canvas');
+                const gl2 = c.getContext('webgl2');
+                const gl = gl2 || c.getContext('webgl') || c.getContext('experimental-webgl');
+                hwProfile.webgl2 = Boolean(gl2);
+                if (!gl) {
+                    hwProfile.isSoftwareGpu = true;
+                    return 'No WebGL (2D Fallback)';
+                }
+                const ext = gl.getExtension('WEBGL_debug_renderer_info');
+                const raw = ext
+                    ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
+                    : (gl.getParameter(gl.RENDERER) || 'WebGL Active');
+                const clean = raw.replace(/ANGLE \(|, Direct3D.*|\)/g, '').trim();
+                if (/SwiftShader|llvmpipe|Software|Microsoft Basic Render/i.test(clean)) {
+                    hwProfile.isSoftwareGpu = true;
+                }
+                return clean;
+            } catch (_) {
+                hwProfile.isSoftwareGpu = true;
+                return 'WebGL Blocked';
+            }
         }
-        initUI();
 
-        // --- 2. BENCHMARK LOGIC ---
-        function isPrime(num) {
-            for (let i = 2, s = Math.sqrt(num); i <= s; i++) if (num % i === 0) return false;
-            return num > 1;
+        async function initBatteryTelemetry() {
+            const pwrEl = document.getElementById('hw-power');
+            if (!('getBattery' in navigator)) {
+                pwrEl.innerText = 'AC / N/A (API Restricted)';
+                return;
+            }
+            try {
+                batteryManager = await navigator.getBattery();
+                const updateBatteryUI = () => {
+                    const pct = Math.round(batteryManager.level * 100);
+                    const chg = batteryManager.charging;
+                    hwProfile.batteryLevel = pct;
+                    hwProfile.batteryCharging = chg;
+                    if (chg) {
+                        pwrEl.className = 'hw-v pwr-ok';
+                        pwrEl.innerText = `⚡ AC Charging (${pct}%)`;
+                    } else {
+                        pwrEl.className = 'hw-v pwr-warn';
+                        pwrEl.innerText = `🔋 On Battery (${pct}%)`;
+                    }
+                };
+                updateBatteryUI();
+                batteryManager.addEventListener('chargingchange', updateBatteryUI);
+                batteryManager.addEventListener('levelchange', updateBatteryUI);
+            } catch (_) {
+                pwrEl.innerText = 'AC / N/A';
+            }
         }
 
-        function startBenchmark() {
-            btn.disabled = true; scoreDisplay.innerText = "0"; prog.style.width = "0%";
-            verdictText.innerText = ""; ring.style.background = `conic-gradient(#333 0% 100%)`;
-            document.querySelectorAll('.tier-row').forEach(r => r.classList.remove('active'));
+        function probeWasmSimd() {
+            try {
+                if (typeof WebAssembly !== 'object') return false;
+                const simdBytes = new Uint8Array([
+                    0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3,
+                    2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11
+                ]);
+                return WebAssembly.validate(simdBytes);
+            } catch (_) {
+                return false;
+            }
+        }
 
-            let count = 0; let num = 2; const duration = 5000; const start = performance.now();
-            
-            function loop() {
-                const now = performance.now();
-                const elapsed = now - start;
-                prog.style.width = Math.min(100, (elapsed / duration) * 100) + "%";
-                status.innerText = `Testing CPU... ${(duration - elapsed).toFixed(0)}ms`;
+        async function probeVideoCodecs() {
+            if (!('mediaCapabilities' in navigator) || typeof navigator.mediaCapabilities.decodingInfo !== 'function') {
+                return;
+            }
+            const configs = [
+                { key: 'avc',  contentType: 'video/mp4; codecs="avc1.640028"' },
+                { key: 'hevc', contentType: 'video/mp4; codecs="hvc1.1.6.L120.90"' },
+                { key: 'vp9',  contentType: 'video/webm; codecs="vp09.00.41.08"' },
+                { key: 'av1',  contentType: 'video/mp4; codecs="av01.0.08M.08"' }
+            ];
+            await Promise.all(configs.map(async (cfg) => {
+                try {
+                    const res = await navigator.mediaCapabilities.decodingInfo({
+                        type: 'file',
+                        video: {
+                            contentType: cfg.contentType,
+                            width: 1920,
+                            height: 1080,
+                            bitrate: 8000000,
+                            framerate: 60
+                        }
+                    });
+                    hwProfile.codecs[cfg.key] = Boolean(res.supported && (res.powerEfficient || res.smooth));
+                } catch (_) {
+                    hwProfile.codecs[cfg.key] = false;
+                }
+            }));
+        }
 
-                const chunkEnd = now + 15; 
-                while (performance.now() < chunkEnd) {
-                    if(isPrime(num)) count++;
-                    num++;
+        async function probeSoftwareCapabilities() {
+            hwProfile.wasmSimd = probeWasmSimd();
+            await probeVideoCodecs();
+
+            if (navigator.storage && navigator.storage.estimate) {
+                try {
+                    const est = await navigator.storage.estimate();
+                    if (est.quota) {
+                        hwProfile.storageQuotaGB = (est.quota / (1024 ** 3)).toFixed(1);
+                    }
+                } catch (_) {}
+            }
+
+            const hasOpfs = Boolean(navigator.storage && typeof navigator.storage.getDirectory === 'function');
+
+            const items = [
+                {
+                    name: 'Graphics Pipeline',
+                    val: hwProfile.webgpu ? 'WebGPU + GL2' : (hwProfile.webgl2 ? 'WebGL 2.0 HW' : 'WebGL 1 / SW'),
+                    cls: hwProfile.isSoftwareGpu ? 'st-no' : (hwProfile.webgl2 ? 'st-ok' : 'st-warn'),
+                    pts: hwProfile.isSoftwareGpu ? 0 : (hwProfile.webgpu ? 20 : (hwProfile.webgl2 ? 16 : 8))
+                },
+                {
+                    name: 'WASM & SIMD128',
+                    val: hwProfile.wasmSimd ? 'SIMD128 Ready' : (typeof WebAssembly === 'object' ? 'WASM Base' : 'Unsupported'),
+                    cls: hwProfile.wasmSimd ? 'st-ok' : 'st-warn',
+                    pts: hwProfile.wasmSimd ? 18 : 10
+                },
+                {
+                    name: 'HW Video Codecs',
+                    val: [
+                        hwProfile.codecs.avc ? 'H264' : '',
+                        hwProfile.codecs.hevc ? 'HEVC' : '',
+                        hwProfile.codecs.vp9 ? 'VP9' : '',
+                        hwProfile.codecs.av1 ? 'AV1' : ''
+                    ].filter(Boolean).join('/') || 'Software Only',
+                    cls: (hwProfile.codecs.av1 || hwProfile.codecs.hevc) ? 'st-ok' : (hwProfile.codecs.vp9 ? 'st-warn' : 'st-no'),
+                    pts: (hwProfile.codecs.avc ? 5 : 0) + (hwProfile.codecs.vp9 ? 5 : 0) + (hwProfile.codecs.hevc ? 5 : 0) + (hwProfile.codecs.av1 ? 5 : 0)
+                },
+                {
+                    name: 'Storage Engine',
+                    val: `${hasOpfs ? 'OPFS' : 'IDB'} • ${hwProfile.storageQuotaGB ? hwProfile.storageQuotaGB + 'GB' : 'Active'}`,
+                    cls: hasOpfs ? 'st-ok' : 'st-warn',
+                    pts: hasOpfs ? 15 : 9
+                },
+                {
+                    name: 'Peripherals / HID',
+                    val: [
+                        ('hid' in navigator) ? 'WebHID' : '',
+                        ('bluetooth' in navigator) ? 'BLE' : '',
+                        ('getGamepads' in navigator) ? 'Gamepad' : ''
+                    ].filter(Boolean).join(' • ') || 'Touch/Standard',
+                    cls: ('hid' in navigator) ? 'st-ok' : 'st-warn',
+                    pts: ('hid' in navigator) ? 14 : 9
+                },
+                {
+                    name: 'Crypto & WakeLock',
+                    val: `${(window.crypto && crypto.subtle) ? 'WebCrypto' : 'NoCrypto'} • ${('wakeLock' in navigator) ? 'WakeLock' : 'NoLock'}`,
+                    cls: ('wakeLock' in navigator) ? 'st-ok' : 'st-warn',
+                    pts: ('wakeLock' in navigator) ? 13 : 8
+                }
+            ];
+
+            hwProfile.swScorePct = Math.min(100, items.reduce((s, x) => s + x.pts, 0));
+            document.getElementById('sw-cap-score').innerText = `RUNTIME INDEX: ${hwProfile.swScorePct}%`;
+
+            document.getElementById('cap-matrix').innerHTML = items.map(it => `
+                <div class="cap-item">
+                    <span class="cap-name">${it.name}</span>
+                    <span class="cap-stat ${it.cls}">${it.val}</span>
+                </div>
+            `).join('');
+
+            renderWorkloadReadiness(null);
+        }
+
+        function renderWorkloadReadiness(compositeScore) {
+            const scoreRatio = compositeScore ? (compositeScore / activeTier.mid) : null;
+            const highCores = logicalCores >= 6;
+            const hasHwMedia = hwProfile.codecs.vp9 || hwProfile.codecs.hevc || hwProfile.codecs.av1;
+
+            const workloads = [
+                {
+                    title: 'Web Productivity, Docs & Multitasking',
+                    sub: `${logicalCores} Logical Threads • ${memBufferMB}MB I/O Window`,
+                    level: (scoreRatio !== null && scoreRatio < 0.45) ? 'mid' : 'ready',
+                    label: (scoreRatio !== null && scoreRatio < 0.45) ? 'LIGHT TAB ONLY' : 'OPTIMAL'
+                },
+                {
+                    title: '1080p60 / 4K Hardware Media Decode',
+                    sub: hwProfile.codecs.av1 ? 'AV1 + VP9 + H.264 Hardware Path' : (hasHwMedia ? 'VP9 / HEVC Hardware Decode' : 'CPU Software Decode'),
+                    level: hwProfile.codecs.av1 || hasHwMedia ? 'ready' : 'mid',
+                    label: hwProfile.codecs.av1 ? '4K AV1 READY' : (hasHwMedia ? '1080P/4K HW' : 'SW DECODE')
+                },
+                {
+                    title: 'WebGL / 3D Canvas & Casual Gaming',
+                    sub: hwProfile.isSoftwareGpu ? 'Software Fallback Detected' : hwProfile.gpuName,
+                    level: hwProfile.isSoftwareGpu ? 'low' : ((scoreRatio !== null && scoreRatio < 0.65) ? 'mid' : 'ready'),
+                    label: hwProfile.isSoftwareGpu ? 'NO HW GPU' : ((scoreRatio !== null && scoreRatio < 0.65) ? '30–60 FPS' : '60–120+ FPS')
+                },
+                {
+                    title: 'Heavy JS / WASM & Multi-Worker Compute',
+                    sub: `${logicalCores} Parallel Workers • ${hwProfile.wasmSimd ? 'SIMD128 Enabled' : 'Scalar WASM'}`,
+                    level: (scoreRatio !== null ? (scoreRatio >= 1.1 && highCores ? 'ready' : (scoreRatio >= 0.55 ? 'mid' : 'low')) : (highCores ? 'ready' : 'mid')),
+                    label: (scoreRatio !== null ? (scoreRatio >= 1.1 && highCores ? 'HIGH THROUGHPUT' : (scoreRatio >= 0.55 ? 'MODERATE' : 'LIMITED')) : (highCores ? 'MULTI-CORE READY' : 'STANDARD'))
+                }
+            ];
+
+            document.getElementById('workload-matrix').innerHTML = workloads.map(w => `
+                <div class="wl-row">
+                    <div style="min-width:0;">
+                        <div class="wl-name">${w.title}</div>
+                        <div class="wl-sub">${w.sub}</div>
+                    </div>
+                    <span class="wl-badge ${w.level}">${w.label}</span>
+                </div>
+            `).join('');
+        }
+
+        function initHardwareUI() {
+            const badgeMap = {
+                phone: '📱 PHONE PROFILE',
+                tablet: '📟 TABLET PROFILE',
+                desktop: '💻 DESKTOP / PC PROFILE'
+            };
+            document.getElementById('platform-badge').innerText = badgeMap[deviceClass];
+            document.getElementById('tier-mode-lbl').innerText = `CALIBRATED: ${deviceClass.toUpperCase()}`;
+
+            hwProfile.gpuName = detectGpuAdapter();
+            document.getElementById('hw-cores').innerText = `${logicalCores} Logical Threads`;
+            document.getElementById('hw-ram').innerText = `${hwProfile.ramHint} (${memBufferMB}MB Buf)`;
+            document.getElementById('hw-gpu').innerText = hwProfile.gpuName;
+
+            document.getElementById('lbl-low').innerText = `< ${activeTier.low.toLocaleString()}`;
+            document.getElementById('lbl-mid').innerText = `${activeTier.low.toLocaleString()} – ${activeTier.mid.toLocaleString()}`;
+            document.getElementById('lbl-high').innerText = `${activeTier.mid.toLocaleString()} – ${activeTier.high.toLocaleString()}`;
+            document.getElementById('lbl-god').innerText = `> ${activeTier.high.toLocaleString()}`;
+
+            refreshPbDisplay();
+            loadSnapshotDropdown();
+            drawIdleWave();
+            initBatteryTelemetry();
+            probeSoftwareCapabilities();
+        }
+
+        function refreshPbDisplay() {
+            const key = `gxdiag_bench_pb_${deviceClass}`;
+            const pb = localStorage.getItem(key);
+            document.getElementById('pb-display').innerText = pb
+                ? `🏆 PERSONAL BEST: ${Number(pb).toLocaleString()} PTS`
+                : '🏆 PERSONAL BEST: --';
+        }
+
+        // =========================================================
+        // 2. LIVE TELEMETRY CANVAS RENDERER
+        // =========================================================
+        const canvas = document.getElementById('bench-canvas');
+        const ctx = canvas.getContext('2d');
+        let telemetryPoints = [];
+
+        function syncCanvasSize() {
+            const rect = canvas.getBoundingClientRect();
+            const w = Math.max(280, Math.floor(rect.width));
+            const h = Math.max(100, Math.floor(rect.height));
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+        }
+
+        function drawIdleWave() {
+            syncCanvasSize();
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.fillStyle = '#080a0d';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#151c24';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 32) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = 0; y < h; y += 28) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0; x < w; x += 4) {
+                const y = h / 2 + Math.sin(x * 0.03) * 14;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        function drawTelemetryCurve(color = '#00e5ff', refBaseline = null) {
+            syncCanvasSize();
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.fillStyle = '#080a0d';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#141a21';
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 3; i++) {
+                const y = (h / 4) * i;
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            if (telemetryPoints.length < 2) return;
+            const maxVal = Math.max(...telemetryPoints, refBaseline || 0, 10) * 1.15;
+
+            if (refBaseline && refBaseline > 0) {
+                const by = h - 18 - (refBaseline / maxVal) * (h - 38);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 171, 64, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(10, by);
+                ctx.lineTo(w - 10, by);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            telemetryPoints.forEach((val, idx) => {
+                const x = (idx / (telemetryPoints.length - 1)) * (w - 20) + 10;
+                const y = h - 18 - (val / maxVal) * (h - 38);
+                if (idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        }
+
+        // =========================================================
+        // 3. EVENT-LOOP JITTER MONITOR (MESSAGECHANNEL)
+        // =========================================================
+        function startEventLoopJitterMonitor() {
+            const samples = [];
+            let stopped = false;
+            const ch = new MessageChannel();
+
+            function schedulePing() {
+                if (stopped || isAborted) return;
+                const sentAt = performance.now();
+                ch.port1.onmessage = () => {
+                    const delay = performance.now() - sentAt;
+                    samples.push(delay);
+                    if (samples.length > 120) samples.shift();
+                    setTimeout(schedulePing, 45);
+                };
+                ch.port2.postMessage(null);
+            }
+            schedulePing();
+
+            return {
+                stop() {
+                    stopped = true;
+                    const avg = samples.length > 0
+                        ? samples.reduce((a, b) => a + b, 0) / samples.length
+                        : 0;
+                    const max = samples.length > 0 ? Math.max(...samples) : 0;
+                    return { avgMs: avg, maxMs: max };
+                }
+            };
+        }
+
+        // =========================================================
+        // 4. 5-STAGE COMPUTE, STORAGE I/O & GPU PACING WORKLOADS
+        // =========================================================
+        function computeCpuChunk(seedStart, iterations) {
+            let primes = 0;
+            let acc = 0.0001;
+            for (let i = 0; i < iterations; i++) {
+                const n = seedStart + i;
+                let isP = n > 1;
+                const lim = Math.sqrt(n);
+                for (let d = 2; d <= lim; d++) {
+                    if (n % d === 0) { isP = false; break; }
+                }
+                if (isP) primes++;
+                acc += Math.sin(n * 0.001) * Math.cos(n * 0.002) + Math.sqrt(n);
+            }
+            return primes + (acc > 0 ? 0 : 0);
+        }
+
+        function setStageState(id, state, scoreStr, metaStr) {
+            const card = document.getElementById(`card-${id}`);
+            card.classList.remove('running', 'done');
+            if (state) card.classList.add(state);
+            if (scoreStr !== null) document.getElementById(`val-${id}`).innerText = scoreStr;
+            if (metaStr !== null) document.getElementById(`meta-${id}`).innerText = metaStr;
+        }
+
+        // STAGE 1: CPU SINGLE-CORE
+        function runSingleCoreStage(durationMs, progOffset, progWeight) {
+            return new Promise((resolve) => {
+                setStageState('sc', 'running', '...', 'Running 1 Thread...');
+                telemetryPoints = [];
+                const start = performance.now();
+                let totalOps = 0;
+                let cursor = 2;
+
+                function step() {
+                    if (isAborted) { resolve({ score: 0, rate: 0 }); return; }
+                    const now = performance.now();
+                    const elapsed = now - start;
+                    const pct = Math.min(1, elapsed / durationMs);
+                    document.getElementById('prog-bar').style.width = `${progOffset + pct * progWeight}%`;
+                    document.getElementById('status').innerText = `STAGE 1/5: CPU SINGLE-CORE (${Math.ceil(Math.max(0, durationMs - elapsed) / 1000)}s)`;
+
+                    const sliceStart = performance.now();
+                    let sliceOps = 0;
+                    while (performance.now() - sliceStart < 15) {
+                        computeCpuChunk(cursor, 400);
+                        cursor += 400;
+                        sliceOps += 400;
+                    }
+                    totalOps += sliceOps;
+                    const opsPerSec = Math.round(sliceOps / Math.max(0.001, (performance.now() - sliceStart) / 1000));
+                    telemetryPoints.push(opsPerSec);
+                    if (telemetryPoints.length > 60) telemetryPoints.shift();
+                    drawTelemetryCurve('#00e5ff');
+                    document.getElementById('live-metric').innerText = `${(opsPerSec / 1000).toFixed(1)} kOps/s`;
+
+                    if (elapsed < durationMs) {
+                        requestAnimationFrame(step);
+                    } else {
+                        const actualSec = (performance.now() - start) / 1000;
+                        const rate = totalOps / actualSec;
+                        const score = Math.round(rate / 85);
+                        setStageState('sc', 'done', score.toLocaleString(), `${(rate / 1000).toFixed(1)} kOps/s (1T)`);
+                        resolve({ score, rate });
+                    }
+                }
+                requestAnimationFrame(step);
+            });
+        }
+
+        // STAGE 2: CPU MULTI-CORE PARALLEL WEB WORKERS
+        function runMultiCoreStage(durationMs, singleCoreRate, progOffset, progWeight) {
+            return new Promise((resolve) => {
+                const threadCount = logicalCores;
+                setStageState('mc', 'running', '...', `Spawning ${threadCount} Workers...`);
+                telemetryPoints = [];
+
+                const workerCode = `
+                    self.onmessage = function(e) {
+                        const end = performance.now() + e.data.durationMs;
+                        let ops = 0;
+                        let n = e.data.seed;
+                        let acc = 0.001;
+                        while (performance.now() < end) {
+                            for (let i = 0; i < 400; i++) {
+                                n++;
+                                let isP = true;
+                                const lim = Math.sqrt(n);
+                                for (let d = 2; d <= lim; d++) {
+                                    if (n % d === 0) { isP = false; break; }
+                                }
+                                if (isP) ops++;
+                                acc += Math.sin(n * 0.001) * Math.cos(n * 0.002) + Math.sqrt(n);
+                            }
+                            ops += 400;
+                        }
+                        self.postMessage({ ops, acc });
+                    };
+                `;
+
+                let blobUrl = null;
+                try {
+                    const blob = new Blob([workerCode], { type: 'application/javascript' });
+                    blobUrl = URL.createObjectURL(blob);
+                } catch (_) {
+                    const estRate = singleCoreRate * Math.max(1, threadCount * 0.72);
+                    const score = Math.round(estRate / 85);
+                    setStageState('mc', 'done', score.toLocaleString(), `Est (${threadCount}T)`);
+                    resolve({ score, rate: estRate });
+                    return;
                 }
 
-                if (elapsed < duration) requestAnimationFrame(loop);
-                else finish(count);
-            }
-            requestAnimationFrame(loop);
+                activeWorkers = [];
+                let finishedWorkers = 0;
+                let totalWorkerOps = 0;
+                const start = performance.now();
+
+                const uiTick = setInterval(() => {
+                    if (isAborted) {
+                        clearInterval(uiTick);
+                        URL.revokeObjectURL(blobUrl);
+                        resolve({ score: 0, rate: 0 });
+                        return;
+                    }
+                    const elapsed = performance.now() - start;
+                    const pct = Math.min(1, elapsed / durationMs);
+                    document.getElementById('prog-bar').style.width = `${progOffset + pct * progWeight}%`;
+                    document.getElementById('status').innerText = `STAGE 2/5: CPU MULTI-CORE ${threadCount}T (${Math.ceil(Math.max(0, durationMs - elapsed) / 1000)}s)`;
+                    telemetryPoints.push(threadCount * (85 + Math.random() * 15));
+                    if (telemetryPoints.length > 60) telemetryPoints.shift();
+                    drawTelemetryCurve('#00ff88');
+                    document.getElementById('live-metric').innerText = `${threadCount}x ACTIVE THREADS`;
+                }, 60);
+
+                for (let t = 0; t < threadCount; t++) {
+                    const w = new Worker(blobUrl);
+                    activeWorkers.push(w);
+                    w.onmessage = (ev) => {
+                        totalWorkerOps += ev.data.ops;
+                        finishedWorkers++;
+                        w.terminate();
+
+                        if (finishedWorkers === threadCount) {
+                            clearInterval(uiTick);
+                            activeWorkers = [];
+                            URL.revokeObjectURL(blobUrl);
+                            if (isAborted) { resolve({ score: 0, rate: 0 }); return; }
+
+                            const actualSec = (performance.now() - start) / 1000;
+                            const totalRate = totalWorkerOps / actualSec;
+                            const score = Math.round(totalRate / 85);
+                            const scaling = singleCoreRate > 0 ? (totalRate / singleCoreRate).toFixed(2) : '1.00';
+                            const effPct = Math.min(100, Math.round((Number(scaling) / threadCount) * 100));
+                            document.getElementById('hw-scaling').innerText = `${scaling}x (${effPct}% Eff)`;
+                            setStageState('mc', 'done', score.toLocaleString(), `${scaling}x • ${(totalRate / 1000).toFixed(0)} kOps/s`);
+                            resolve({ score, rate: totalRate });
+                        }
+                    };
+                    w.postMessage({ durationMs, seed: 10000 + t * 50000 });
+                }
+            });
         }
 
-        function finish(count) {
-            btn.disabled = false; status.innerText = "Done."; prog.style.width = "100%";
-            
-            // Raw Score (Sama untuk semua platform)
-            const finalScore = Math.round(count * 0.05);
-            
-            let current = 0;
-            const anim = setInterval(() => {
-                current += Math.ceil(finalScore/50);
-                if(current >= finalScore) { current = finalScore; clearInterval(anim); }
-                scoreDisplay.innerText = current;
-            }, 20);
+        // STAGE 3: ADAPTIVE RAM BANDWIDTH & WEBCRYPTO SHA-256
+        async function runMemoryCryptoStage(durationMs, progOffset, progWeight) {
+            setStageState('mem', 'running', '...', `Testing ${memBufferMB}MB RAM...`);
+            telemetryPoints = [];
+            const start = performance.now();
 
-            // Verdict Logic (Menggunakan Active Tier yang sudah dideteksi di awal)
-            let color = "#333"; let vText = ""; let rowId = "";
+            const halfMB = memBufferMB / 2;
+            const bufLen = (halfMB * 1024 * 1024) / 8;
+            const memA = new Float64Array(bufLen);
+            const memB = new Float64Array(bufLen);
+            for (let i = 0; i < bufLen; i += 64) memA[i] = i * 0.125;
 
-            if (finalScore < activeTier.low) {
-                color = "#ff4081"; vText = "POTATO"; rowId = "row-low";
-            } else if (finalScore < activeTier.mid) {
-                color = "#ffb300"; vText = "DECENT"; rowId = "row-mid";
-            } else if (finalScore < activeTier.high) {
-                color = "#00ff88"; vText = "FAST"; rowId = "row-high";
-            } else {
-                color = "#00e5ff"; vText = "BEAST"; rowId = "row-god";
+            const hashBuf = new Uint8Array(256 * 1024);
+            let bytesProcessed = 0;
+
+            while (performance.now() - start < durationMs) {
+                if (isAborted) return { score: 0, avgMbSec: 0 };
+                const elapsed = performance.now() - start;
+                const pct = Math.min(1, elapsed / durationMs);
+                document.getElementById('prog-bar').style.width = `${progOffset + pct * progWeight}%`;
+                document.getElementById('status').innerText = `STAGE 3/5: RAM BANDWIDTH & SHA-256 (${Math.ceil(Math.max(0, durationMs - elapsed) / 1000)}s)`;
+
+                const t0 = performance.now();
+                memB.set(memA);
+                for (let i = 0; i < bufLen; i += 16) {
+                    memB[i] = memA[i] * 1.0001 + 3.14;
+                }
+                const passBytes = memBufferMB * 1024 * 1024;
+                bytesProcessed += passBytes;
+
+                if (window.crypto && crypto.subtle) {
+                    await crypto.subtle.digest('SHA-256', hashBuf);
+                    bytesProcessed += hashBuf.byteLength;
+                }
+
+                const dt = Math.max(0.001, (performance.now() - t0) / 1000);
+                const mbPerSec = (passBytes / (1024 * 1024)) / dt;
+                telemetryPoints.push(mbPerSec);
+                if (telemetryPoints.length > 50) telemetryPoints.shift();
+                drawTelemetryCurve('#ffab40');
+                document.getElementById('live-metric').innerText = `${mbPerSec.toFixed(0)} MB/s`;
+
+                await new Promise(r => setTimeout(r, 0));
             }
 
+            const totalSec = (performance.now() - start) / 1000;
+            const avgMbSec = (bytesProcessed / (1024 * 1024)) / totalSec;
+            const score = Math.round(avgMbSec * 2.4);
+            setStageState('mem', 'done', score.toLocaleString(), `${avgMbSec.toFixed(0)} MB/s (${memBufferMB}MB)`);
+            return { score, avgMbSec };
+        }
+
+        // STAGE 4: STORAGE I/O THROUGHPUT (OPFS -> INDEXEDDB FALLBACK)
+        async function runStorageIoStage(progOffset, progWeight) {
+            setStageState('sto', 'running', '...', 'Probing OPFS / IDB...');
+            document.getElementById('status').innerText = 'STAGE 4/5: STORAGE I/O (SEQ WRITE/READ + 4KB LATENCY)';
+            document.getElementById('prog-bar').style.width = `${progOffset + progWeight * 0.2}%`;
+            telemetryPoints = [];
+
+            const payloadMB = memBufferMB; // 8MB phone, 16MB tablet, 32MB desktop
+            const payloadBytes = payloadMB * 1024 * 1024;
+            const seqBlock = new Uint8Array(payloadBytes);
+            for (let i = 0; i < payloadBytes; i += 4096) seqBlock[i] = (i >> 12) & 0xff;
+            const small4K = new Uint8Array(4096);
+
+            let engineUsed = 'OPFS';
+            let writeMbSec = 0;
+            let readMbSec = 0;
+            let latency4kMs = 0;
+
+            // 1. Try Origin Private File System (OPFS)
+            let opfsSuccess = false;
+            if (navigator.storage && typeof navigator.storage.getDirectory === 'function') {
+                try {
+                    const root = await navigator.storage.getDirectory();
+                    const fileHandle = await root.getFileHandle('gxdiag_io_bench.tmp', { create: true });
+                    if (typeof fileHandle.createWritable === 'function') {
+                        // Sequential Write
+                        const tW0 = performance.now();
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(seqBlock);
+                        await writable.close();
+                        const wSec = Math.max(0.002, (performance.now() - tW0) / 1000);
+                        writeMbSec = payloadMB / wSec;
+
+                        document.getElementById('prog-bar').style.width = `${progOffset + progWeight * 0.6}%`;
+                        telemetryPoints.push(writeMbSec * 0.6, writeMbSec);
+                        drawTelemetryCurve('#29b6f6');
+
+                        // Sequential Read
+                        const tR0 = performance.now();
+                        const file = await fileHandle.getFile();
+                        const readBuf = await file.arrayBuffer();
+                        const rSec = Math.max(0.002, (performance.now() - tR0) / 1000);
+                        readMbSec = (readBuf.byteLength / (1024 * 1024)) / rSec;
+
+                        // Random 4KB burst (16 ops)
+                        const tL0 = performance.now();
+                        for (let k = 0; k < 16; k++) {
+                            const w4 = await fileHandle.createWritable({ keepExistingData: true });
+                            await w4.write({ type: 'write', position: k * 4096, data: small4K });
+                            await w4.close();
+                        }
+                        latency4kMs = (performance.now() - tL0) / 16;
+
+                        await root.removeEntry('gxdiag_io_bench.tmp').catch(() => {});
+                        opfsSuccess = true;
+                    }
+                } catch (_) {
+                    opfsSuccess = false;
+                }
+            }
+
+            // 2. Fallback to IndexedDB Blob I/O
+            if (!opfsSuccess) {
+                engineUsed = 'IndexedDB';
+                try {
+                    const db = await new Promise((res, rej) => {
+                        const req = indexedDB.open('gxdiag_io_bench_db', 1);
+                        req.onupgradeneeded = () => req.result.createObjectStore('io');
+                        req.onsuccess = () => res(req.result);
+                        req.onerror = () => rej(req.error);
+                    });
+
+                    const tW0 = performance.now();
+                    await new Promise((res, rej) => {
+                        const tx = db.transaction('io', 'readwrite');
+                        tx.objectStore('io').put(seqBlock, 'seq');
+                        tx.oncomplete = () => res();
+                        tx.onerror = () => rej(tx.error);
+                    });
+                    writeMbSec = payloadMB / Math.max(0.002, (performance.now() - tW0) / 1000);
+
+                    document.getElementById('prog-bar').style.width = `${progOffset + progWeight * 0.65}%`;
+
+                    const tR0 = performance.now();
+                    const got = await new Promise((res, rej) => {
+                        const tx = db.transaction('io', 'readonly');
+                        const r = tx.objectStore('io').get('seq');
+                        r.onsuccess = () => res(r.result);
+                        r.onerror = () => rej(r.error);
+                    });
+                    readMbSec = ((got ? got.byteLength : payloadBytes) / (1024 * 1024)) / Math.max(0.002, (performance.now() - tR0) / 1000);
+
+                    const tL0 = performance.now();
+                    for (let k = 0; k < 16; k++) {
+                        await new Promise((res) => {
+                            const tx = db.transaction('io', 'readwrite');
+                            tx.objectStore('io').put(small4K, `k_${k}`);
+                            tx.oncomplete = () => res();
+                        });
+                    }
+                    latency4kMs = (performance.now() - tL0) / 16;
+
+                    db.close();
+                    indexedDB.deleteDatabase('gxdiag_io_bench_db');
+                } catch (_) {
+                    engineUsed = 'Restricted';
+                    writeMbSec = 120;
+                    readMbSec = 240;
+                    latency4kMs = 4.5;
+                }
+            }
+
+            telemetryPoints.push(writeMbSec, readMbSec);
+            drawTelemetryCurve('#29b6f6');
+            document.getElementById('prog-bar').style.width = `${progOffset + progWeight}%`;
+            document.getElementById('live-metric').innerText = `W:${writeMbSec.toFixed(0)} R:${readMbSec.toFixed(0)} MB/s`;
+
+            const combinedMb = (writeMbSec * 0.55 + readMbSec * 0.45);
+            const score = Math.round(combinedMb * 6.5);
+            setStageState(
+                'sto',
+                'done',
+                score.toLocaleString(),
+                `${engineUsed} • W:${writeMbSec.toFixed(0)} R:${readMbSec.toFixed(0)} MB/s (${latency4kMs.toFixed(1)}ms)`
+            );
+            return { score, writeMbSec, readMbSec, latency4kMs, engineUsed };
+        }
+
+        // STAGE 5: VSYNC-FREE WEBGL SHADER + 1% LOW FRAME PACING
+        function runGpuShaderStage(durationMs, progOffset, progWeight) {
+            return new Promise((resolve) => {
+                setStageState('gpu', 'running', '...', 'Compiling GLSL + Pacing...');
+                telemetryPoints = [];
+                const frameDeltas = [];
+
+                const glCanvas = document.createElement('canvas');
+                glCanvas.width = 512;
+                glCanvas.height = 512;
+                const gl = glCanvas.getContext('webgl2') || glCanvas.getContext('webgl');
+
+                const computeFrameStats = (totalSec, frames) => {
+                    const avgFps = frames / Math.max(0.1, totalSec);
+                    if (frameDeltas.length < 5) {
+                        return { avgFps, onePctLow: avgFps, maxSpikeMs: 16.7 };
+                    }
+                    const sorted = [...frameDeltas].sort((a, b) => b - a); // descending (worst first)
+                    const p99Idx = Math.max(0, Math.floor(sorted.length * 0.01));
+                    const worst1PctMs = sorted[p99Idx] || 16.7;
+                    const onePctLow = Math.min(avgFps, 1000 / Math.max(1, worst1PctMs));
+                    const maxSpikeMs = sorted[0] || 16.7;
+                    return { avgFps, onePctLow, maxSpikeMs };
+                };
+
+                if (!gl) {
+                    const c2 = glCanvas.getContext('2d');
+                    const start = performance.now();
+                    let lastFrame = start;
+                    let frames = 0;
+                    let draws = 0;
+                    function step2D(now) {
+                        if (isAborted) { resolve({ score: 0, onePctLow: 0 }); return; }
+                        if (frames > 0) frameDeltas.push(now - lastFrame);
+                        lastFrame = now;
+                        frames++;
+
+                        const elapsed = now - start;
+                        document.getElementById('prog-bar').style.width = `${progOffset + Math.min(1, elapsed / durationMs) * progWeight}%`;
+                        const t0 = performance.now();
+                        let batch = 0;
+                        while (performance.now() - t0 < 14) {
+                            c2.fillStyle = `hsl(${draws % 360}, 80%, 50%)`;
+                            c2.fillRect(0, 0, 512, 512);
+                            draws++;
+                            batch++;
+                        }
+                        const mpix = (batch * 0.262144) / Math.max(0.001, (performance.now() - t0) / 1000);
+                        telemetryPoints.push(mpix);
+                        if (telemetryPoints.length > 50) telemetryPoints.shift();
+                        drawTelemetryCurve('#ff4081');
+                        document.getElementById('live-metric').innerText = `${mpix.toFixed(0)} Mpix/s (2D SW)`;
+
+                        if (elapsed < durationMs) requestAnimationFrame(step2D);
+                        else {
+                            const totalSec = (performance.now() - start) / 1000;
+                            const totalMpix = (draws * 0.262144) / totalSec;
+                            const fStats = computeFrameStats(totalSec, frames);
+                            const score = Math.round(totalMpix * 12);
+                            setStageState('gpu', 'done', score.toLocaleString(), `${totalMpix.toFixed(0)} Mpix/s • 1%L:${fStats.onePctLow.toFixed(0)}`);
+                            resolve({ score, avgMpix: totalMpix, ...fStats });
+                        }
+                    }
+                    requestAnimationFrame(step2D);
+                    return;
+                }
+
+                const vsSrc = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+                const fsSrc = `
+                    precision mediump float;
+                    uniform float u_t;
+                    void main(){
+                        vec2 uv = gl_FragCoord.xy / 512.0;
+                        float v = 0.0;
+                        vec2 z = uv * 3.0 - 1.5;
+                        for(int i = 0; i < 24; i++){
+                            z = vec2(z.x*z.x - z.y*z.y, 2.0*z.x*z.y) + vec2(sin(u_t)*0.4, cos(u_t)*0.4);
+                            v += length(z);
+                        }
+                        gl_FragColor = vec4(sin(v), cos(v*0.5), sin(v*0.25), 1.0);
+                    }
+                `;
+
+                const compile = (type, src) => {
+                    const s = gl.createShader(type);
+                    gl.shaderSource(s, src);
+                    gl.compileShader(s);
+                    return s;
+                };
+                const prog = gl.createProgram();
+                gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+                gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+                gl.linkProgram(prog);
+                gl.useProgram(prog);
+
+                const buf = gl.createBuffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+                const loc = gl.getAttribLocation(prog, 'p');
+                gl.enableVertexAttribArray(loc);
+                gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+                const uTime = gl.getUniformLocation(prog, 'u_t');
+
+                const start = performance.now();
+                let lastFrame = start;
+                let frames = 0;
+                let totalPasses = 0;
+                const pixelsPerPass = (512 * 512) / 1e6;
+
+                function stepGL(now) {
+                    if (isAborted) { resolve({ score: 0, onePctLow: 0 }); return; }
+                    if (frames > 0) frameDeltas.push(now - lastFrame);
+                    lastFrame = now;
+                    frames++;
+
+                    const elapsed = now - start;
+                    const pct = Math.min(1, elapsed / durationMs);
+                    document.getElementById('prog-bar').style.width = `${progOffset + pct * progWeight}%`;
+                    document.getElementById('status').innerText = `STAGE 5/5: WEBGL SHADER + PACING (${Math.ceil(Math.max(0, durationMs - elapsed) / 1000)}s)`;
+
+                    const t0 = performance.now();
+                    let batchPasses = 0;
+                    while (performance.now() - t0 < 15) {
+                        gl.uniform1f(uTime, (totalPasses + batchPasses) * 0.05);
+                        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                        batchPasses++;
+                    }
+                    const px = new Uint8Array(4);
+                    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+
+                    totalPasses += batchPasses;
+                    const sliceSec = Math.max(0.001, (performance.now() - t0) / 1000);
+                    const mpixPerSec = (batchPasses * pixelsPerPass) / sliceSec;
+
+                    telemetryPoints.push(mpixPerSec);
+                    if (telemetryPoints.length > 55) telemetryPoints.shift();
+                    drawTelemetryCurve('#b388ff');
+                    document.getElementById('live-metric').innerText = `${mpixPerSec.toFixed(1)} Mpix/s`;
+
+                    if (elapsed < durationMs) {
+                        requestAnimationFrame(stepGL);
+                    } else {
+                        const totalSec = (performance.now() - start) / 1000;
+                        const avgMpix = (totalPasses * pixelsPerPass) / totalSec;
+                        const fStats = computeFrameStats(totalSec, frames);
+                        const score = Math.round(avgMpix * 42);
+                        setStageState('gpu', 'done', score.toLocaleString(), `${avgMpix.toFixed(0)} Mpix • 1%L:${fStats.onePctLow.toFixed(0)}`);
+                        resolve({ score, avgMpix, ...fStats });
+                    }
+                }
+                requestAnimationFrame(stepGL);
+            });
+        }
+
+        // =========================================================
+        // 5. SUSTAINED THERMAL THROTTLING STRESS TEST (30s/60s/180s)
+        // =========================================================
+        function runThermalEnduranceStress(durationSec) {
+            return new Promise((resolve) => {
+                const durationMs = durationSec * 1000;
+                const threadCount = logicalCores;
+                telemetryPoints = [];
+                const secBuckets = [];
+                const frameDeltas = [];
+
+                setStageState('mc', 'running', 'STRESS', `${threadCount}T Sustained`);
+                setStageState('gpu', 'running', 'STRESS', 'GLSL Thermal Load');
+
+                const workerCode = `
+                    let running = true;
+                    self.onmessage = function(e) {
+                        if (e.data === 'stop') { running = false; return; }
+                        let n = e.data.seed;
+                        let acc = 0.001;
+                        function pulse() {
+                            if (!running) return;
+                            const end = performance.now() + 50;
+                            let ops = 0;
+                            while (performance.now() < end) {
+                                for (let i = 0; i < 350; i++) {
+                                    n++;
+                                    let isP = true;
+                                    const lim = Math.sqrt(n);
+                                    for (let d = 2; d <= lim; d++) {
+                                        if (n % d === 0) { isP = false; break; }
+                                    }
+                                    if (isP) ops++;
+                                    acc += Math.sin(n * 0.001) * Math.cos(n * 0.002);
+                                }
+                                ops += 350;
+                            }
+                            self.postMessage(ops);
+                            setTimeout(pulse, 0);
+                        }
+                        pulse();
+                    };
+                `;
+
+                let blobUrl = null;
+                try {
+                    blobUrl = URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' }));
+                } catch (_) {}
+
+                activeWorkers = [];
+                let currentSecOps = 0;
+                let totalOps = 0;
+
+                if (blobUrl) {
+                    for (let t = 0; t < threadCount; t++) {
+                        const w = new Worker(blobUrl);
+                        activeWorkers.push(w);
+                        w.onmessage = (ev) => {
+                            currentSecOps += ev.data;
+                            totalOps += ev.data;
+                        };
+                        w.postMessage({ seed: 20000 + t * 70000 });
+                    }
+                }
+
+                const start = performance.now();
+                let lastFrame = start;
+                let frames = 0;
+                let peakBucket = 0;
+
+                const secTimer = setInterval(() => {
+                    if (isAborted) return;
+                    const rateK = currentSecOps / 1000;
+                    currentSecOps = 0;
+                    if (rateK > 0) {
+                        secBuckets.push(rateK);
+                        if (rateK > peakBucket) peakBucket = rateK;
+                        telemetryPoints.push(rateK);
+                        if (telemetryPoints.length > 90) telemetryPoints.shift();
+                        drawTelemetryCurve('#ffab40', peakBucket);
+                    }
+                }, 1000);
+
+                function stressFrame(now) {
+                    if (isAborted) {
+                        clearInterval(secTimer);
+                        if (blobUrl) URL.revokeObjectURL(blobUrl);
+                        resolve({ score: 0, stabilityPct: 0, onePctLow: 0, maxSpikeMs: 0 });
+                        return;
+                    }
+                    if (frames > 0) frameDeltas.push(now - lastFrame);
+                    lastFrame = now;
+                    frames++;
+
+                    // Main-thread light math load so even without Blob Worker it stresses CPU
+                    if (!blobUrl) {
+                        computeCpuChunk(2 + frames * 200, 600);
+                        currentSecOps += 600;
+                        totalOps += 600;
+                    }
+
+                    const elapsed = now - start;
+                    const pct = Math.min(100, (elapsed / durationMs) * 100);
+                    document.getElementById('prog-bar').style.width = `${pct}%`;
+                    const rem = Math.ceil(Math.max(0, durationMs - elapsed) / 1000);
+                    document.getElementById('status').innerText = `ENDURANCE THERMAL STRESS (${rem}s LEFT)`;
+
+                    if (secBuckets.length >= 2) {
+                        const headSlice = secBuckets.slice(0, Math.max(1, Math.ceil(secBuckets.length * 0.25)));
+                        const tailSlice = secBuckets.slice(-Math.max(1, Math.ceil(secBuckets.length * 0.25)));
+                        const headAvg = headSlice.reduce((a, b) => a + b, 0) / headSlice.length;
+                        const tailAvg = tailSlice.reduce((a, b) => a + b, 0) / tailSlice.length;
+                        const liveStab = Math.min(100, Math.round((tailAvg / Math.max(1, headAvg)) * 100));
+                        document.getElementById('live-metric').innerText = `STABILITY: ${liveStab}% (${tailAvg.toFixed(0)} kOps/s)`;
+                    } else {
+                        document.getElementById('live-metric').innerText = `WARMING UP (${threadCount}T)...`;
+                    }
+
+                    if (elapsed < durationMs) {
+                        requestAnimationFrame(stressFrame);
+                    } else {
+                        clearInterval(secTimer);
+                        for (const w of activeWorkers) {
+                            try { w.postMessage('stop'); w.terminate(); } catch (_) {}
+                        }
+                        activeWorkers = [];
+                        if (blobUrl) URL.revokeObjectURL(blobUrl);
+
+                        const actualSec = (performance.now() - start) / 1000;
+                        const avgRate = totalOps / actualSec;
+                        const score = Math.round(avgRate / 85);
+
+                        let stabilityPct = 100;
+                        if (secBuckets.length >= 2) {
+                            const q = Math.max(1, Math.ceil(secBuckets.length * 0.25));
+                            const headAvg = secBuckets.slice(0, q).reduce((a, b) => a + b, 0) / q;
+                            const tailAvg = secBuckets.slice(-q).reduce((a, b) => a + b, 0) / q;
+                            stabilityPct = Math.max(1, Math.min(100, Math.round((tailAvg / Math.max(1, headAvg)) * 100)));
+                        }
+
+                        const sorted = [...frameDeltas].sort((a, b) => b - a);
+                        const p99 = sorted[Math.max(0, Math.floor(sorted.length * 0.01))] || 16.7;
+                        const avgFps = frames / actualSec;
+                        const onePctLow = Math.min(avgFps, 1000 / Math.max(1, p99));
+                        const maxSpikeMs = sorted[0] || 16.7;
+
+                        setStageState('mc', 'done', score.toLocaleString(), `${stabilityPct}% Sustained`);
+                        setStageState('gpu', 'done', `${avgFps.toFixed(0)} FPS`, `1% Low: ${onePctLow.toFixed(0)} FPS`);
+                        resolve({ score, stabilityPct, avgFps, onePctLow, maxSpikeMs });
+                    }
+                }
+                requestAnimationFrame(stressFrame);
+            });
+        }
+
+        // =========================================================
+        // 6. MASTER ORCHESTRATOR, WAKE LOCK & SNAPSHOT ENGINE
+        // =========================================================
+        async function requestScreenWakeLock() {
+            if ('wakeLock' in navigator) {
+                try { wakeLockSentinel = await navigator.wakeLock.request('screen'); } catch (_) {}
+            }
+        }
+
+        function releaseScreenWakeLock() {
+            if (wakeLockSentinel) {
+                wakeLockSentinel.release().catch(() => {});
+                wakeLockSentinel = null;
+            }
+        }
+
+        function abortBenchmark() {
+            isAborted = true;
+            for (const w of activeWorkers) {
+                try { w.terminate(); } catch (_) {}
+            }
+            activeWorkers = [];
+            releaseScreenWakeLock();
+            document.getElementById('status').innerText = 'STATUS: BENCHMARK ABORTED BY USER';
+            document.getElementById('live-metric').innerText = 'STOPPED';
+            setRunningButtons(false);
+        }
+
+        function setRunningButtons(running) {
+            document.getElementById('btn-run-full').disabled = running;
+            document.getElementById('btn-run-stress').disabled = running;
+            document.getElementById('btn-run-quick').disabled = running;
+            document.getElementById('btn-abort').style.display = running ? 'inline-block' : 'none';
+        }
+
+        async function runBenchmarkSuite(mode) {
+            isAborted = false;
+            setRunningButtons(true);
+            document.getElementById('btn-save-snap').disabled = true;
+            await requestScreenWakeLock();
+
+            const startBatt = batteryManager ? Math.round(batteryManager.level * 100) : null;
+            const jitterMon = startEventLoopJitterMonitor();
+
+            const scoreDisplay = document.getElementById('score');
+            const ring = document.getElementById('ring');
+            const verdictText = document.getElementById('verdict-text');
+            const stabPill = document.getElementById('stability-pill');
+
+            scoreDisplay.innerText = '0';
+            verdictText.innerText = '';
+            stabPill.innerText = 'THERMAL STABILITY: MEASURING...';
+            stabPill.style.color = '#888';
+            ring.style.background = 'conic-gradient(#2a2a2a 0% 100%)';
+            ring.style.boxShadow = '0 0 40px rgba(0, 0, 0, 0.85)';
+            document.querySelectorAll('.tier-row').forEach(r => r.classList.remove('active'));
+            ['sc', 'mc', 'mem', 'sto', 'gpu'].forEach(id => setStageState(id, '', '--', 'Queued...'));
+
+            let compositeScore = 0;
+            let stageScores = { sc: 0, mc: 0, mem: 0, sto: 0, gpu: 0 };
+            let pacingInfo = { avgFps: 0, onePctLow: 0, maxSpikeMs: 0 };
+            let stabilityPct = null;
+
+            if (mode === 'quick') {
+                document.getElementById('ring-sub-lbl').innerText = 'SINGLE-CORE';
+                const sc = await runSingleCoreStage(4000, 0, 100);
+                if (isAborted) return;
+                ['mc', 'mem', 'sto', 'gpu'].forEach(id => setStageState(id, '', 'SKIP', 'Quick Mode'));
+                stageScores.sc = sc.score;
+                compositeScore = sc.score;
+            } else if (mode === 'stress') {
+                const durSec = Number(document.getElementById('stress-duration').value || 30);
+                document.getElementById('ring-sub-lbl').innerText = `STRESS (${durSec}S)`;
+                ['sc', 'mem', 'sto'].forEach(id => setStageState(id, '', 'STRESS', 'Sustained Load'));
+                const st = await runThermalEnduranceStress(durSec);
+                if (isAborted) return;
+                stageScores.mc = st.score;
+                compositeScore = st.score;
+                stabilityPct = st.stabilityPct;
+                pacingInfo = { avgFps: st.avgFps, onePctLow: st.onePctLow, maxSpikeMs: st.maxSpikeMs };
+            } else {
+                document.getElementById('ring-sub-lbl').innerText = 'GX COMPOSITE';
+                const sc = await runSingleCoreStage(2300, 0, 20);
+                if (isAborted) return;
+                const mc = await runMultiCoreStage(2500, sc.rate, 20, 25);
+                if (isAborted) return;
+                const mem = await runMemoryCryptoStage(2000, 45, 18);
+                if (isAborted) return;
+                const sto = await runStorageIoStage(63, 15);
+                if (isAborted) return;
+                const gpu = await runGpuShaderStage(2400, 78, 22);
+                if (isAborted) return;
+
+                stageScores = { sc: sc.score, mc: mc.score, mem: mem.score, sto: sto.score, gpu: gpu.score };
+                pacingInfo = { avgFps: gpu.avgFps || 0, onePctLow: gpu.onePctLow || 0, maxSpikeMs: gpu.maxSpikeMs || 0 };
+                compositeScore = Math.round(
+                    sc.score * 0.26 +
+                    mc.score * 0.30 +
+                    mem.score * 0.14 +
+                    sto.score * 0.12 +
+                    gpu.score * 0.18
+                );
+            }
+
+            const jitterStats = jitterMon.stop();
+            const endBatt = batteryManager ? Math.round(batteryManager.level * 100) : null;
+            const battDelta = (startBatt !== null && endBatt !== null) ? (endBatt - startBatt) : null;
+
+            releaseScreenWakeLock();
+            finalizeBenchmark(compositeScore, mode, stageScores, pacingInfo, jitterStats, stabilityPct, battDelta);
+            setRunningButtons(false);
+        }
+
+        function finalizeBenchmark(finalScore, mode, stageScores, pacingInfo, jitterStats, stabilityPct, battDelta) {
+            document.getElementById('prog-bar').style.width = '100%';
+            document.getElementById('status').innerText = 'STATUS: COMPLETED';
+            document.getElementById('live-metric').innerText = battDelta !== null ? `BATT Δ: ${battDelta}%` : 'DONE';
+
+            document.getElementById('pacing-metric').innerText = pacingInfo.avgFps > 0
+                ? `FRAME PACING: ${pacingInfo.avgFps.toFixed(0)} FPS • 1% LOW: ${pacingInfo.onePctLow.toFixed(0)} • SPIKE: ${pacingInfo.maxSpikeMs.toFixed(1)} ms`
+                : 'FRAME PACING: N/A (CPU ONLY)';
+            document.getElementById('jitter-metric').innerText =
+                `EVENT LOOP JITTER: ${jitterStats.avgMs.toFixed(2)} ms (MAX ${jitterStats.maxMs.toFixed(1)} ms)`;
+
+            const stabPill = document.getElementById('stability-pill');
+            if (stabilityPct !== null) {
+                const isStable = stabilityPct >= 85;
+                stabPill.style.color = isStable ? '#00ff88' : '#ff4081';
+                stabPill.innerText = isStable
+                    ? `✔ THERMALLY STABLE: ${stabilityPct}%`
+                    : `⚠️ THROTTLING DETECTED: ${stabilityPct}%`;
+            } else {
+                stabPill.style.color = '#90caf9';
+                stabPill.innerText = 'RUN ENDURANCE STRESS FOR THERMAL INDEX';
+            }
+
+            if (mode === 'full') {
+                const pbKey = `gxdiag_bench_pb_${deviceClass}`;
+                const prevPb = Number(localStorage.getItem(pbKey) || 0);
+                if (finalScore > prevPb) {
+                    localStorage.setItem(pbKey, String(finalScore));
+                    refreshPbDisplay();
+                }
+            }
+
+            const scoreDisplay = document.getElementById('score');
+            let current = 0;
+            const step = Math.max(1, Math.ceil(finalScore / 40));
+            const anim = setInterval(() => {
+                current += step;
+                if (current >= finalScore) {
+                    current = finalScore;
+                    clearInterval(anim);
+                }
+                scoreDisplay.innerText = current.toLocaleString();
+            }, 16);
+
+            let color = '#333';
+            let vText = '';
+            let rowId = '';
+
+            if (finalScore < activeTier.low) {
+                color = '#ff4081'; vText = 'ENTRY / LIGHT'; rowId = 'row-low';
+            } else if (finalScore < activeTier.mid) {
+                color = '#ffb300'; vText = 'MAINSTREAM / MID'; rowId = 'row-mid';
+            } else if (finalScore < activeTier.high) {
+                color = '#00ff88'; vText = 'HIGH PERFORMANCE'; rowId = 'row-high';
+            } else {
+                color = '#00e5ff'; vText = 'FLAGSHIP / PRO RIG'; rowId = 'row-god';
+            }
+
+            const ring = document.getElementById('ring');
+            const verdictText = document.getElementById('verdict-text');
             ring.style.background = `conic-gradient(${color} 0% 100%)`;
-            ring.style.boxShadow = `0 0 30px ${color}80`;
+            ring.style.boxShadow = `0 0 34px ${color}80`;
             verdictText.innerText = vText;
             verdictText.style.color = color;
             verdictText.classList.add('show');
-            setTimeout(() => verdictText.classList.remove('show'), 1000);
+            setTimeout(() => verdictText.classList.remove('show'), 900);
             document.getElementById(rowId).classList.add('active');
+
+            if (mode === 'full') renderWorkloadReadiness(finalScore);
+
+            lastBenchmarkResult = {
+                id: String(Date.now()),
+                timestamp: new Date().toLocaleString(),
+                deviceClass: deviceClass.toUpperCase(),
+                mode: mode.toUpperCase(),
+                compositeScore: finalScore,
+                tier: vText,
+                scores: stageScores,
+                onePctLow: Math.round(pacingInfo.onePctLow || 0),
+                jitterMs: Number(jitterStats.avgMs.toFixed(2)),
+                stabilityPct,
+                threads: logicalCores,
+                ramHint: hwProfile.ramHint,
+                gpu: hwProfile.gpuName,
+                powerState: hwProfile.batteryCharging === null ? 'N/A' : (hwProfile.batteryCharging ? 'AC Charging' : `Battery ${hwProfile.batteryLevel}%`),
+                runtimeIndex: `${hwProfile.swScorePct}%`
+            };
+
+            document.getElementById('btn-save-snap').disabled = false;
+            renderSnapshotDiff();
         }
+
+        // =========================================================
+        // 7. SNAPSHOT STORAGE & BEFORE/AFTER DIFF ENGINE
+        // =========================================================
+        const SNAP_STORAGE_KEY = 'gxdiag_bench_snapshots_v1';
+
+        function getSavedSnapshots() {
+            try {
+                return JSON.parse(localStorage.getItem(SNAP_STORAGE_KEY) || '[]');
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function loadSnapshotDropdown() {
+            const list = getSavedSnapshots();
+            const sel = document.getElementById('snap-baseline');
+            const prevVal = sel.value;
+            sel.innerHTML = '<option value="">-- Pilih Snapshot Pembanding --</option>' +
+                list.map(s => `<option value="${s.id}">${s.label} (${s.compositeScore.toLocaleString()} pts • ${s.deviceClass})</option>`).join('');
+            if (list.some(s => s.id === prevVal)) {
+                sel.value = prevVal;
+            } else if (list.length > 0) {
+                sel.value = list[0].id;
+            }
+            renderSnapshotDiff();
+        }
+
+        function saveCurrentSnapshot() {
+            if (!lastBenchmarkResult) return;
+            const rawLabel = document.getElementById('snap-label-input').value.trim();
+            const label = rawLabel || `${lastBenchmarkResult.deviceClass} (${lastBenchmarkResult.mode})`;
+            const list = getSavedSnapshots();
+            list.unshift({ ...lastBenchmarkResult, label });
+            if (list.length > 20) list.pop();
+            localStorage.setItem(SNAP_STORAGE_KEY, JSON.stringify(list));
+            document.getElementById('snap-label-input').value = '';
+            loadSnapshotDropdown();
+            document.getElementById('snap-baseline').value = list[0].id;
+            renderSnapshotDiff();
+        }
+
+        function deleteSelectedSnapshot() {
+            const selId = document.getElementById('snap-baseline').value;
+            if (!selId) return;
+            const filtered = getSavedSnapshots().filter(s => s.id !== selId);
+            localStorage.setItem(SNAP_STORAGE_KEY, JSON.stringify(filtered));
+            loadSnapshotDropdown();
+        }
+
+        function formatDeltaBadge(currVal, baseVal) {
+            if (!baseVal || baseVal <= 0 || !currVal || currVal <= 0) {
+                return `<div class="diff-delta d-eq">NO BASELINE</div>`;
+            }
+            const pct = ((currVal - baseVal) / baseVal) * 100;
+            if (Math.abs(pct) < 0.5) return `<div class="diff-delta d-eq">0.0% (SAME)</div>`;
+            if (pct > 0) return `<div class="diff-delta d-up">▲ +${pct.toFixed(1)}%</div>`;
+            return `<div class="diff-delta d-down">▼ ${pct.toFixed(1)}%</div>`;
+        }
+
+        function renderSnapshotDiff() {
+            const selId = document.getElementById('snap-baseline').value;
+            const base = getSavedSnapshots().find(s => s.id === selId) || null;
+            const curr = lastBenchmarkResult;
+
+            const metrics = [
+                { k: 'COMPOSITE',      c: curr ? curr.compositeScore : null, b: base ? base.compositeScore : null },
+                { k: 'CPU 1-CORE',     c: curr ? curr.scores.sc : null,      b: base ? base.scores.sc : null },
+                { k: 'CPU MULTI-CORE', c: curr ? curr.scores.mc : null,      b: base ? base.scores.mc : null },
+                { k: 'RAM & CRYPTO',   c: curr ? curr.scores.mem : null,     b: base ? base.scores.mem : null },
+                { k: 'STORAGE I/O',    c: curr ? curr.scores.sto : null,     b: base ? base.scores.sto : null },
+                { k: 'GPU SHADER',     c: curr ? curr.scores.gpu : null,     b: base ? base.scores.gpu : null }
+            ];
+
+            document.getElementById('diff-matrix').innerHTML = metrics.map(m => {
+                const displayVal = (m.c !== null && m.c > 0)
+                    ? m.c.toLocaleString()
+                    : ((m.b !== null && m.b > 0) ? `${m.b.toLocaleString()} (Base)` : '--');
+                return `
+                    <div class="diff-card">
+                        <div class="diff-k">${m.k}</div>
+                        <div class="diff-v">${displayVal}</div>
+                        ${formatDeltaBadge(m.c, m.b)}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copyBenchmarkReport() {
+            const summary = lastBenchmarkResult
+                ? `[GXDiag Benchmark & Capability Report]\n` +
+                  `Device Class : ${lastBenchmarkResult.deviceClass} (${lastBenchmarkResult.threads} Threads | RAM ${lastBenchmarkResult.ramHint})\n` +
+                  `Power State  : ${lastBenchmarkResult.powerState}\n` +
+                  `GPU Adapter  : ${lastBenchmarkResult.gpu}\n` +
+                  `Mode         : ${lastBenchmarkResult.mode}\n` +
+                  `GX Composite : ${lastBenchmarkResult.compositeScore.toLocaleString()} PTS (${lastBenchmarkResult.tier})\n` +
+                  `Breakdown    : 1C=${lastBenchmarkResult.scores.sc} | MC=${lastBenchmarkResult.scores.mc} | RAM=${lastBenchmarkResult.scores.mem} | STO=${lastBenchmarkResult.scores.sto} | GPU=${lastBenchmarkResult.scores.gpu}\n` +
+                  `Frame Pacing : 1% Low=${lastBenchmarkResult.onePctLow} FPS | Loop Jitter=${lastBenchmarkResult.jitterMs} ms\n` +
+                  `Stability    : ${lastBenchmarkResult.stabilityPct !== null ? lastBenchmarkResult.stabilityPct + '%' : 'N/A (Run Endurance)'}\n` +
+                  `Runtime Cap  : ${lastBenchmarkResult.runtimeIndex}`
+                : `[GXDiag Hardware & Runtime Profile]\n` +
+                  `Device Class : ${deviceClass.toUpperCase()} (${logicalCores} Threads | RAM ${hwProfile.ramHint})\n` +
+                  `GPU Adapter  : ${hwProfile.gpuName}\n` +
+                  `Runtime Cap  : ${hwProfile.swScorePct}%`;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(summary).then(() => {
+                    const btn = document.getElementById('btn-copy-rep');
+                    btn.innerText = '✔ COPIED!';
+                    setTimeout(() => { btn.innerText = '📋 COPY LOG'; }, 1800);
+                });
+            }
+        }
+
+        window.addEventListener('load', initHardwareUI);
+        window.addEventListener('resize', drawIdleWave);
     </script>
 </body>
 </html>
