@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#1a1a1a">
     <link rel="stylesheet" href="../../css/style.css">
     <style>
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             background: #111;
             background-image: radial-gradient(circle at 50% 0%, #1a2a3a 0%, #0d0d0d 80%);
@@ -78,10 +78,11 @@
         .shift-meter { color: #aaa; }
         .shift-meter.warn { color: #ffab40; font-weight: bold; }
 
-        /* DASHBOARD STATS (3 COLUMNS) */
+        /* DASHBOARD STATS (3 COLUMNS - ANTI-JITTER LOCKED) */
         .dashboard {
             width: 100%; max-width: 1280px; display: grid;
-            grid-template-columns: 1.5fr 1.2fr 1.0fr; gap: 15px; margin-bottom: 16px;
+            grid-template-columns: 1.55fr 1.15fr 1.0fr; gap: 15px; margin-bottom: 16px;
+            align-items: stretch;
         }
         @media (max-width: 1040px) {
             .dashboard { grid-template-columns: 1fr; }
@@ -90,21 +91,29 @@
         .dash-panel {
             background: linear-gradient(145deg, #1d1d1d, #161616);
             border: 1px solid #303030; border-radius: 14px;
-            padding: 14px 16px; min-height: 185px; display: flex; flex-direction: column;
+            padding: 13px 15px; height: 188px; display: flex; flex-direction: column;
             position: relative; box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+            overflow: hidden;
+        }
+        .dash-panel.guide-open {
+            height: auto;
         }
         .panel-head {
             display: flex; justify-content: space-between; align-items: center;
-            font-size: 0.75rem; color: #aaa; font-weight: 800; margin-bottom: 10px;
-            border-bottom: 1px solid #2d2d2d; padding-bottom: 7px; letter-spacing: 0.7px;
+            font-size: 0.73rem; color: #aaa; font-weight: 800; margin-bottom: 9px;
+            border-bottom: 1px solid #2d2d2d; padding-bottom: 6px; letter-spacing: 0.5px;
             font-family: monospace; gap: 6px;
+            white-space: nowrap; flex-shrink: 0; height: 26px;
+        }
+        .panel-title-trunc {
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
 
         .info-toggle-btn {
             background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.45);
             color: #00e5ff; border-radius: 5px; padding: 2px 7px;
-            font-family: monospace; font-size: 0.68rem; font-weight: 800;
-            cursor: pointer; transition: 0.15s;
+            font-family: monospace; font-size: 0.66rem; font-weight: 800;
+            cursor: pointer; transition: 0.15s; white-space: nowrap; flex-shrink: 0;
         }
         .info-toggle-btn:hover { background: #00e5ff; color: #000; }
 
@@ -119,7 +128,7 @@
 
         /* LOG & STATS */
         #key-history {
-            flex-grow: 1; overflow-y: auto; max-height: 120px; display: flex; flex-wrap: wrap;
+            flex-grow: 1; overflow-y: auto; max-height: 126px; display: flex; flex-wrap: wrap;
             gap: 5px; align-content: flex-start;
         }
         .log-item {
@@ -131,19 +140,20 @@
         .stats-col { display: flex; flex-direction: column; justify-content: space-between; gap: 5px; height: 100%; }
         .stat-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #2e2e2e; padding-bottom: 3px; }
         .stat-row:last-child { border-bottom: none; padding-bottom: 0; }
-        .stat-val { font-size: 1.04rem; font-weight: 800; color: #fff; font-family: monospace; text-align: right; }
-        .stat-lbl { font-size: 0.68rem; color: #888; font-weight: 700; font-family: monospace; }
+        .stat-val { font-size: 1.02rem; font-weight: 800; color: #fff; font-family: monospace; text-align: right; white-space: nowrap; }
+        .stat-lbl { font-size: 0.67rem; color: #888; font-weight: 700; font-family: monospace; }
         .nkro-tag {
-            display: block; font-size: 0.62rem; font-weight: 800; color: #00e5ff;
-            letter-spacing: 0.4px; margin-top: 1px;
+            display: block; font-size: 0.61rem; font-weight: 800; color: #00e5ff;
+            letter-spacing: 0.4px; margin-top: 1px; white-space: nowrap;
         }
 
-        /* STRAFE / JIGGLE / RAPID TRIGGER LAB */
-        .strafe-visualizer { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+        /* STRAFE / JIGGLE / RAPID TRIGGER LAB (STRICT SINGLE-LINE METRICS) */
+        .strafe-visualizer { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; flex-shrink: 0; height: 26px; }
         .strafe-key-box {
             width: 44px; height: 26px; border-radius: 5px; background: #232323;
             border: 1px solid #3d3d3d; display: flex; align-items: center; justify-content: center;
             font-family: monospace; font-weight: 800; font-size: 0.74rem; color: #777; transition: 0.05s;
+            flex-shrink: 0;
         }
         .strafe-key-box.lit {
             background: #00e5ff; color: #000; border-color: #00e5ff;
@@ -163,10 +173,33 @@
             transition: left 0.06s ease-out, background 0.1s;
         }
 
-        .strafe-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-        .sm-card { background: #121212; border: 1px solid #262626; border-radius: 7px; padding: 5px 8px; }
-        .sm-lbl { font-size: 0.61rem; color: #777; font-family: monospace; text-transform: uppercase; }
-        .sm-val { font-size: 0.8rem; font-weight: 800; font-family: monospace; color: #eee; margin-top: 1px; }
+        #socd-badge {
+            font-size: 0.68rem; white-space: nowrap; flex-shrink: 0;
+            display: inline-block; text-align: right; min-width: 112px;
+        }
+
+        .strafe-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            flex-grow: 1;
+        }
+        .sm-card {
+            background: #121212; border: 1px solid #262626; border-radius: 7px;
+            padding: 5px 8px; min-width: 0;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .sm-lbl {
+            font-size: 0.6rem; color: #777; font-family: monospace;
+            text-transform: uppercase; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
+        }
+        .sm-val {
+            font-size: 0.78rem; font-weight: 800; font-family: monospace;
+            color: #eee; margin-top: 2px; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; line-height: 1.25;
+            font-variant-numeric: tabular-nums;
+        }
 
         /* WEBHID VIA / QMK INSPECTOR DRAWER */
         .hid-panel {
@@ -194,7 +227,6 @@
 
         /* =========================================================
            KEYBOARD CHASSIS & MULTI-LAYOUT ENGINE (100% / TKL / 75% / 65% / 60%)
-           Base unit: 1u = 50px, gap = 6px (pitch = 56px)
            ========================================================= */
         .wrapper {
             width: 100%;
@@ -222,7 +254,6 @@
             user-select: none;
         }
 
-        /* MACINTOSH MODE CHASSIS ACCENT */
         .kb-container.mac-mode {
             background: #191a1d;
             box-shadow: 0 28px 70px rgba(0,0,0,0.85), inset 0 0 0 2px #363940;
@@ -261,15 +292,9 @@
             color: #7e8a97;
             margin-top: 2px;
         }
-        .kb-container.mac-mode .key .mac-sub {
-            display: block;
-        }
-        .kb-container.mac-mode .key.active .mac-sub {
-            color: #00363f;
-        }
-        .kb-container.mac-mode .key.tested .mac-sub {
-            color: #55b88a;
-        }
+        .kb-container.mac-mode .key .mac-sub { display: block; }
+        .kb-container.mac-mode .key.active .mac-sub { color: #00363f; }
+        .kb-container.mac-mode .key.tested .mac-sub { color: #55b88a; }
 
         .key.active {
             background: #00e5ff;
@@ -293,7 +318,6 @@
             box-shadow: inset 0 0 8px rgba(255, 64, 129, 0.6) !important;
         }
 
-        /* KEY WIDTH UNITS (1u=50, 1.25u=64, 1.5u=78, 1.75u=92, 2u=106, 2.25u=120, 2.75u=148, 6.25u=344) */
         .w-1u { width: 50px; }
         .w-125 { width: 64px; }
         .w-15 { width: 78px; }
@@ -307,7 +331,6 @@
         .key[data-code="NumpadAdd"] { grid-row: span 2; height: 106px; }
         .key[data-code="NumpadEnter"] { grid-row: span 2; height: 106px; }
 
-        /* ISO ENTER & LEFT SHIFT */
         .iso-key { display: none; }
         .kb-container.iso-mode .iso-key { display: flex; }
         .kb-container.iso-mode .ansi-key { display: none; }
@@ -317,15 +340,12 @@
         }
         .kb-container.iso-mode .key[data-code="ShiftLeft"] { width: 64px; }
 
-        /* COMPACT EXCLUSIVE KEYS (HIDDEN IN 100%, TKL, 60%) */
         .k75-only { display: none; }
-        .k-compact-nav { display: none; } /* Right-column nav + compact arrows shared by 75% and 65% */
+        .k-compact-nav { display: none; }
         .k65-only { display: none; }
 
-        /* --- LAYOUT: TKL (80%) --- */
         .kb-container.layout-tkl .block-num { display: none; }
 
-        /* --- LAYOUT: 60% COMPACT --- */
         .kb-container.layout-60 {
             gap: 0;
             padding: 16px 18px 14px 18px;
@@ -335,7 +355,6 @@
         .kb-container.layout-60 .block-num,
         .kb-container.layout-60 .row-fn { display: none; }
 
-        /* --- LAYOUT: 75% COMPACT (PRESS PLAY ESSENTIAL 75 - 84 KEYS, 16u WIDE = 890px inner) --- */
         .kb-container.layout-75 {
             gap: 0;
             padding: 16px 18px 14px 18px;
@@ -352,7 +371,6 @@
         .kb-container.layout-75 .hide-in-compact { display: none !important; }
         .kb-container.layout-75.iso-mode .key[data-code="Enter"] { right: 56px; }
 
-        /* --- LAYOUT: 65% COMPACT (68 KEYS: FANTECH ATOM X66 / PRESS PLAY ESSENTIAL 65 / VORTEXSERIES MONO 65) --- */
         .kb-container.layout-65 {
             gap: 0;
             padding: 16px 18px 14px 18px;
@@ -378,7 +396,6 @@
         input:checked + .slider:before { transform: translateX(19px); background-color: #fff; }
         input:checked + .slider.mac-slider { background-color: #b388ff; border-color: #b388ff; }
 
-        /* ALERT BOX */
         .alert-box {
             background: linear-gradient(135deg, #d50000, #ff1744); color: white;
             padding: 10px 25px; border-radius: 30px; position: fixed; top: 75px; left: 50%;
@@ -386,7 +403,6 @@
             font-weight: bold; box-shadow: 0 5px 20px rgba(0,0,0,0.5); font-family: monospace;
         }
 
-        /* BACK BUTTON */
         .back-btn {
             text-decoration: none; color: #888; font-weight: bold;
             border: 1px solid #444; padding: 8px 15px; border-radius: 8px;
@@ -407,7 +423,6 @@
     <div class="kb-header">
         <h2>Keyboard &amp; VIA/QMK Lab</h2>
         <div class="controls">
-            <!-- MULTI-LAYOUT SELECTOR -->
             <div class="layout-pills" title="Pilih Ukuran Fisik Keyboard">
                 <button type="button" class="l-pill active" data-layout="full" onclick="setBoardLayout('full', this)">100% FULL</button>
                 <button type="button" class="l-pill" data-layout="tkl" onclick="setBoardLayout('tkl', this)">80% TKL</button>
@@ -428,7 +443,6 @@
                 ↺ RESET
             </button>
 
-            <!-- WIN / MAC MODE SWITCH -->
             <div class="ctrl-box" title="Ubah layout modifier & legenda ke Macintosh (Control, Option ⌥, Command ⌘)">
                 <span style="font-size:0.75rem; color:#00e5ff; font-weight:bold;" id="lbl-win">WIN</span>
                 <label class="switch"><input type="checkbox" id="os-mode-toggle" onchange="toggleMacMode()"><span class="slider mac-slider"></span></label>
@@ -486,12 +500,12 @@
 
     <div class="dashboard">
         <!-- PANEL 1: STRAFE, JIGGLE & RAPID TRIGGER LAB -->
-        <div class="dash-panel">
+        <div class="dash-panel" id="rt-dash-panel">
             <div class="panel-head">
-                <span>🎯 STRAFE, JIGGLE &amp; RAPID TRIGGER LAB</span>
-                <div style="display:flex; align-items:center; gap:6px;">
+                <span class="panel-title-trunc">🎯 STRAFE, JIGGLE &amp; RAPID TRIGGER</span>
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                     <span id="socd-badge" style="color:#00ff88;">SOCD: READY</span>
-                    <button type="button" class="info-toggle-btn" onclick="toggleRtGuide()">ℹ️ Cara Kerja</button>
+                    <button type="button" class="info-toggle-btn" onclick="toggleRtGuide()">ℹ️ Info</button>
                 </div>
             </div>
 
@@ -515,19 +529,19 @@
 
             <div class="strafe-metrics">
                 <div class="sm-card">
-                    <div class="sm-lbl">Counter-Strafe Gap / Overlap</div>
+                    <div class="sm-lbl">Counter-Strafe Gap</div>
                     <div class="sm-val" id="strafe-gap" style="color:#00e5ff;">-- ms</div>
                 </div>
                 <div class="sm-card">
-                    <div class="sm-lbl">Jiggle Speed &amp; Avg Hold</div>
+                    <div class="sm-lbl">Jiggle &amp; Avg Hold</div>
                     <div class="sm-val" id="jiggle-rate">0.0 Hz • -- ms</div>
                 </div>
                 <div class="sm-card">
-                    <div class="sm-lbl">Fastest Micro-Tap (Dwell)</div>
+                    <div class="sm-lbl">Fastest Micro-Tap</div>
                     <div class="sm-val" id="min-dwell" style="color:#00ff88;">-- ms</div>
                 </div>
                 <div class="sm-card">
-                    <div class="sm-lbl">Rapid Trigger Reset Gap</div>
+                    <div class="sm-lbl">RT Reset Gap</div>
                     <div class="sm-val" id="min-reset" style="color:#ffab40;">-- ms</div>
                 </div>
             </div>
@@ -572,7 +586,7 @@
     <div class="wrapper">
         <div class="kb-container" id="kb-case">
             <div class="block-main">
-                <!-- ROW 1: FUNCTION ROW (16u in 75% Compact: Esc, F1-F12, PrtSc, Pause, Del) -->
+                <!-- ROW 1: FUNCTION ROW -->
                 <div class="row row-fn">
                     <div class="key fn-gap" style="margin-right:30px;" data-code="Escape">Esc</div>
                     <div class="key" data-code="F1">F1<span class="mac-sub">☀-</span></div>
@@ -587,13 +601,12 @@
                     <div class="key" data-code="F10">F10<span class="mac-sub">🔇</span></div>
                     <div class="key" data-code="F11">F11<span class="mac-sub">🔉</span></div>
                     <div class="key" data-code="F12">F12<span class="mac-sub">🔊</span></div>
-                    <!-- 75% Compact Top-Right Cluster -->
                     <div class="key k75-only" data-code="PrintScreen" data-win-lbl="Prt" data-mac-lbl="F13">Prt</div>
                     <div class="key k75-only" data-code="Pause" data-win-lbl="Pau" data-mac-lbl="F15">Pau</div>
                     <div class="key k75-only" data-code="Delete">Del</div>
                 </div>
 
-                <!-- ROW 2: NUMBER ROW (16u in 75% & 65%: Esc[65%] / ~..Backspace + Home[75%] / Del[65%]) -->
+                <!-- ROW 2: NUMBER ROW -->
                 <div class="row">
                     <div class="key k65-only" data-code="Escape">Esc</div>
                     <div class="key hide-in-65" data-code="Backquote">~</div>
@@ -614,7 +627,7 @@
                     <div class="key k65-only" data-code="Delete">Del</div>
                 </div>
 
-                <!-- ROW 3: TAB ROW (16u in 75% & 65%: Tab..\ + PgUp) -->
+                <!-- ROW 3: TAB ROW -->
                 <div class="row">
                     <div class="key w-15" data-code="Tab">Tab</div>
                     <div class="key" data-code="KeyQ">Q</div>
@@ -633,7 +646,7 @@
                     <div class="key k-compact-nav" data-code="PageUp">PU</div>
                 </div>
 
-                <!-- ROW 4: CAPS ROW (16u in 75% & 65%: Caps..Enter + PgDn) -->
+                <!-- ROW 4: CAPS ROW -->
                 <div class="row">
                     <div class="key w-175" data-code="CapsLock">Caps</div>
                     <div class="key" data-code="KeyA">A</div>
@@ -652,7 +665,7 @@
                     <div class="key k-compact-nav" data-code="PageDown">PD</div>
                 </div>
 
-                <!-- ROW 5: SHIFT ROW (16u in 75% & 65%: ShiftL..ShiftR(1.75u) + ArrowUp + End) -->
+                <!-- ROW 5: SHIFT ROW -->
                 <div class="row">
                     <div class="key w-225" data-code="ShiftLeft">Shift</div>
                     <div class="key iso-key" data-code="IntlBackslash">\</div>
@@ -671,7 +684,7 @@
                     <div class="key k-compact-nav" data-code="End">Ed</div>
                 </div>
 
-                <!-- ROW 6: BOTTOM ROW (WIN: Ctrl,Win,Alt,Space,Alt,Win,Mn,Ctrl | MAC: Control,Option,Command,Space,Command,Option,Fn,Control) -->
+                <!-- ROW 6: BOTTOM ROW -->
                 <div class="row">
                     <div class="key w-125" data-code="ControlLeft" data-win-lbl="Ctrl" data-mac-lbl="⌃ Ctrl">Ctrl</div>
                     <div class="key w-125" data-code="MetaLeft" id="mod-l2" data-win-lbl="Win" data-mac-lbl="⌥ Opt">Win</div>
@@ -681,14 +694,13 @@
                     <div class="key w-125 r6-right-mod hide-in-compact" data-code="MetaRight" id="mod-r2" data-win-lbl="Win" data-mac-lbl="⌥ Opt">Win</div>
                     <div class="key r6-right-mod" data-code="ContextMenu" id="key-fn-menu">Mn</div>
                     <div class="key w-125 r6-right-mod" data-code="ControlRight" data-win-lbl="Ctrl" data-mac-lbl="⌃ Ctrl">Ctrl</div>
-                    <!-- 75% & 65% Compact Bottom-Right Arrows -->
                     <div class="key k-compact-nav" data-code="ArrowLeft">←</div>
                     <div class="key k-compact-nav" data-code="ArrowDown">↓</div>
                     <div class="key k-compact-nav" data-code="ArrowRight">→</div>
                 </div>
             </div>
 
-            <!-- NAVIGATION BLOCK (100% & TKL ONLY) -->
+            <!-- NAVIGATION BLOCK -->
             <div class="block-nav">
                 <div class="nav-sys">
                     <div class="key" data-code="PrintScreen" data-win-lbl="Prt" data-mac-lbl="F13">Prt</div>
@@ -709,7 +721,7 @@
                 </div>
             </div>
 
-            <!-- NUMPAD BLOCK (100% FULL ONLY) -->
+            <!-- NUMPAD BLOCK -->
             <div class="block-num">
                 <div class="key" data-code="NumLock" data-win-lbl="Num" data-mac-lbl="Clear">Num</div><div class="key" data-code="NumpadDivide">/</div><div class="key" data-code="NumpadMultiply">*</div><div class="key" data-code="NumpadSubtract">-</div>
                 <div class="key" data-code="Numpad7">7</div><div class="key" data-code="Numpad8">8</div><div class="key" data-code="Numpad9">9</div><div class="key" data-code="NumpadAdd">+</div>
@@ -753,7 +765,10 @@
 
         function toggleRtGuide() {
             const box = document.getElementById('rt-guide-box');
-            box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+            const panel = document.getElementById('rt-dash-panel');
+            const isOpen = box.style.display === 'block';
+            box.style.display = isOpen ? 'none' : 'block';
+            panel.classList.toggle('guide-open', !isOpen);
         }
 
         // =========================================
@@ -770,16 +785,14 @@
             document.getElementById('lbl-win').style.color = isMacMode ? '#888' : '#00e5ff';
             document.getElementById('lbl-mac').style.color = isMacMode ? '#b388ff' : '#888';
 
-            // Update keycap labels for Win vs Mac
             document.querySelectorAll('.key[data-win-lbl]').forEach(el => {
                 el.innerText = isMacMode ? el.dataset.macLbl : el.dataset.winLbl;
             });
 
-            // Swap physical data-code mapping on bottom row so pressing real Command (Meta) or Win-mode Alt highlights the exact physical keycap!
-            const modL2 = document.getElementById('mod-l2'); // Physical position 2 (Win in Win-mode, Option in Mac-mode)
-            const modL3 = document.getElementById('mod-l3'); // Physical position 3 next to Space (Alt in Win-mode, Command in Mac-mode)
-            const modR1 = document.getElementById('mod-r1'); // Right of Space (AltR in Win-mode, CommandR in Mac-mode)
-            const modR2 = document.getElementById('mod-r2'); // Second right of Space (MetaR in Win-mode, OptionR in Mac-mode)
+            const modL2 = document.getElementById('mod-l2');
+            const modL3 = document.getElementById('mod-l3');
+            const modR1 = document.getElementById('mod-r1');
+            const modR2 = document.getElementById('mod-r2');
 
             if (isMacMode) {
                 modL2.dataset.code = 'AltLeft';
@@ -1101,7 +1114,7 @@
         }
 
         // =========================================
-        // 5. STRAFE, JIGGLE & RAPID TRIGGER ENGINE
+        // 5. STRAFE, JIGGLE & RAPID TRIGGER ENGINE (ANTI-JITTER)
         // =========================================
         const LEFT_KEYS = new Set(['KeyA', 'ArrowLeft']);
         const RIGHT_KEYS = new Set(['KeyD', 'ArrowRight']);
@@ -1128,26 +1141,26 @@
             const socdBadge = document.getElementById('socd-badge');
 
             if (leftActive && rightActive) {
-                const newerSide = rightDownAt > leftDownAt ? 'RIGHT (D/→)' : 'LEFT (A/←)';
+                const newerSide = rightDownAt > leftDownAt ? 'R' : 'L';
                 puck.style.left = 'calc(50% - 11px)';
                 puck.style.background = '#ff4081';
                 socdBadge.style.color = '#ff4081';
-                socdBadge.innerText = `SOCD OVERLAP • LAST: ${newerSide}`;
+                socdBadge.innerText = `OVERLAP • LAST:${newerSide}`;
             } else if (leftActive) {
                 puck.style.left = '6px';
                 puck.style.background = '#00e5ff';
                 socdBadge.style.color = '#00e5ff';
-                socdBadge.innerText = 'STRAFE LEFT';
+                socdBadge.innerText = 'STRAFE: LEFT';
             } else if (rightActive) {
                 puck.style.left = 'calc(100% - 28px)';
                 puck.style.background = '#00e5ff';
                 socdBadge.style.color = '#00e5ff';
-                socdBadge.innerText = 'STRAFE RIGHT';
+                socdBadge.innerText = 'STRAFE: RIGHT';
             } else {
                 puck.style.left = 'calc(50% - 11px)';
                 puck.style.background = '#00ff88';
                 socdBadge.style.color = '#00ff88';
-                socdBadge.innerText = 'COUNTER-STOPPED';
+                socdBadge.innerText = 'STOPPED (0)';
             }
         }
 
@@ -1156,7 +1169,7 @@
                 leftDownAt = now;
                 if (rightDownAt !== null) {
                     const overlap = now - rightDownAt;
-                    document.getElementById('strafe-gap').innerHTML = `<span style="color:#ff4081;">-${overlap.toFixed(1)} ms (OVERLAP)</span>`;
+                    document.getElementById('strafe-gap').innerHTML = `<span style="color:#ff4081;">-${overlap.toFixed(1)} ms (OVL)</span>`;
                 } else if (lastRightUpAt !== null) {
                     const gap = now - lastRightUpAt;
                     const color = gap <= 25 ? '#00ff88' : (gap <= 65 ? '#00e5ff' : '#ffab40');
@@ -1166,7 +1179,7 @@
                 rightDownAt = now;
                 if (leftDownAt !== null) {
                     const overlap = now - leftDownAt;
-                    document.getElementById('strafe-gap').innerHTML = `<span style="color:#ff4081;">-${overlap.toFixed(1)} ms (OVERLAP)</span>`;
+                    document.getElementById('strafe-gap').innerHTML = `<span style="color:#ff4081;">-${overlap.toFixed(1)} ms (OVL)</span>`;
                 } else if (lastLeftUpAt !== null) {
                     const gap = now - lastLeftUpAt;
                     const color = gap <= 25 ? '#00ff88' : (gap <= 65 ? '#00e5ff' : '#ffab40');
@@ -1292,6 +1305,7 @@
             });
             clearLog();
             updateStrafeVisualizer();
+            document.getElementById('socd-badge').innerText = 'SOCD: READY';
             updateCoverageStat();
         }
 
@@ -1414,7 +1428,6 @@
         });
 
         window.addEventListener('load', () => {
-            // Auto-enable Macintosh mode if accessed from macOS
             if (/Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)) {
                 document.getElementById('os-mode-toggle').checked = true;
                 toggleMacMode();
